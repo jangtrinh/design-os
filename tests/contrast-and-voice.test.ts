@@ -21,6 +21,7 @@ import { lintTell } from "../src/core/tell-lint.js";
 import { extractorById } from "../src/core/design-facts/index.js";
 import type { DesignFact, Provenance } from "../src/core/design-facts/index.js";
 import { AA_NORMAL } from "../src/core/ds-a11y.js";
+import { contrastRatio } from "../src/core/color-scale.js";
 
 const PROBE = join(
   fileURLToPath(new URL("..", import.meta.url)),
@@ -59,6 +60,25 @@ describe("computed contrast", () => {
     const { findings } = checkComputedContrast(facts, "resolved");
     expect(findings).toHaveLength(1);
     expect(findings[0]?.ratio).toBeCloseTo(2.24, 2);
+  });
+
+  it("does not pass normal text just under 4.5:1, and does pass a pair at or above 4.5:1", () => {
+    const pair = (fg: string): DesignFact[] => [
+      { kind: "structure", node: "div", depth: 0, ref: "w", at: at(1, "w") },
+      { kind: "color", hex: "ffffff", role: "bg", at: at(1, "w") },
+      { kind: "structure", node: "p", depth: 1, ref: "p", parentRef: "w", at: at(2, "p") },
+      { kind: "color", hex: fg, role: "fg", at: at(2, "p") },
+    ];
+    // #5a7c87 on white is ~4.499:1. Two-decimal half-up rounding prints 4.50.
+    expect(contrastRatio("#5a7c87", "#ffffff")).toBeLessThan(4.5);
+    expect(Math.round(contrastRatio("#5a7c87", "#ffffff") * 100) / 100).toBeGreaterThanOrEqual(4.5);
+    const under = checkComputedContrast(pair("5a7c87"), "resolved");
+    expect(under.findings).toHaveLength(1);
+    expect(under.findings[0]?.required).toBe(AA_NORMAL);
+    expect(under.findings[0]?.ratio).toBeLessThan(4.5);
+
+    expect(contrastRatio("#5a7e73", "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    expect(checkComputedContrast(pair("5a7e73"), "resolved").findings).toEqual([]);
   });
 
   it("passes text that clears the floor", () => {

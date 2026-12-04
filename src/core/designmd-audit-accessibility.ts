@@ -11,13 +11,13 @@
  * Google-Labs alpha YAML doesn't expose intent. We classify a pair as
  * "body" by default; future refinement can read a `--treat-as` hint.
  */
-import { contrastRatio } from "./color-scale.js";
+import { measureContrast, CONTRAST_AA_NORMAL, CONTRAST_AA_LARGE } from "./color-scale.js";
 import type { DesignMdDocument, YamlNode } from "./designmd-parser.js";
 import type { AuditRow } from "./designmd-audit-types.js";
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
-const WCAG_BODY = 4.5;
-const WCAG_LARGE = 3.0;
+const WCAG_BODY = CONTRAST_AA_NORMAL;
+const WCAG_LARGE = CONTRAST_AA_LARGE;
 
 interface ContrastPair {
   component: string;
@@ -92,10 +92,11 @@ function evaluatePairs(pairs: ContrastPair[], subjectLabel: string): AuditRow[] 
   const warnings: { component: string; fg: string; bg: string; ratio: number }[] = [];
 
   for (const p of pairs) {
-    const ratio = Math.round(contrastRatio(p.fg, p.bg) * 100) / 100;
-    if (ratio < WCAG_LARGE) {
+    const measured = measureContrast(p.fg, p.bg);
+    const ratio = measured.displayRatio;
+    if (measured.ratio < WCAG_LARGE) {
       failures.push({ ...p, ratio });
-    } else if (ratio < WCAG_BODY) {
+    } else if (measured.ratio < WCAG_BODY) {
       warnings.push({ ...p, ratio });
     }
   }

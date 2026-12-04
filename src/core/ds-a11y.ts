@@ -11,7 +11,7 @@
  * Roles are inferred from token names unless `--pairs` pins them. The impl must never
  * emit the word "accessible" from this check. Pure: no fs, no network.
  */
-import { contrastRatio, classifyContrast } from "./color-scale.js";
+import { measureContrast, CONTRAST_AA_NORMAL } from "./color-scale.js";
 import type { ResolvedToken } from "./token-model.js";
 import { inferForegroundPairs } from "./token-pairs.js";
 
@@ -21,12 +21,17 @@ const SURFACE_RE = /(?:^|[.\-_/])(bg|background|surface|base|canvas|paper|card|p
 /** Contrast SC 1.4.3 / 1.4.11 explicitly exempt disabled/inactive controls. */
 const EXEMPT_RE = /(?:^|[.\-_/])(disabled|inactive|readonly)(?:[.\-_/]|$)/i;
 
-/** AA for normal-size text. */
-export const AA_NORMAL = 4.5;
+/** AA for normal-size text. Compared against the unrounded ratio. */
+export const AA_NORMAL: 4.5 = CONTRAST_AA_NORMAL;
 
 export interface ContrastPair {
   text: string;
   surface: string;
+  /**
+   * Contrast ratio at 2 decimal places for display.
+   * `passesNormalText` and `level` are decided from the unrounded ratio, so a
+   * value that would print as 4.50 can still fail AA.
+   */
   ratio: number;
   level: string; // AAA | AA | AA-large | fail
   passesNormalText: boolean;
@@ -77,9 +82,14 @@ export function parsePairs(raw: string): [string, string][] {
 }
 
 function pairFor(textPath: string, tv: string, surfacePath: string, sv: string): ContrastPair {
-  const ratio = Math.round(contrastRatio(tv, sv) * 100) / 100;
-  const level = classifyContrast(ratio);
-  return { text: textPath, surface: surfacePath, ratio, level, passesNormalText: ratio >= AA_NORMAL };
+  const measured = measureContrast(tv, sv);
+  return {
+    text: textPath,
+    surface: surfacePath,
+    ratio: measured.displayRatio,
+    level: measured.level,
+    passesNormalText: measured.passesNormalText,
+  };
 }
 
 export function checkTokenContrast(

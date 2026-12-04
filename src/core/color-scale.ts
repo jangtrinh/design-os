@@ -41,12 +41,20 @@ function targetL(stop: number): number {
 
 export type ContrastLevel = "AAA" | "AA" | "AA-large" | "fail";
 
+/**
+ * WCAG 2.2 contrast thresholds. Pass/fail compares the unrounded ratio to these.
+ * Understanding SC 1.4.3: 4.499:1 does not meet 4.5:1, and the same for 3:1.
+ */
+export const CONTRAST_AAA = 7;
+export const CONTRAST_AA_NORMAL = 4.5;
+export const CONTRAST_AA_LARGE = 3;
+
 export interface ColorScale {
   baseName: string;
   baseHex: string;
   anchorStop: number;
   shades: Record<string, string>;  // "50"–"950" → hex
-  contrast: Record<string, number>; // "50"–"950" → WCAG ratio vs white
+  contrast: Record<string, number>; // "50"–"950" → WCAG ratio vs white, 2 dp for display
 }
 
 // ─── WCAG contrast ────────────────────────────────────────────────────────────
@@ -89,12 +97,50 @@ export function contrastRatio(hex1: string, hex2: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-/** Classify a contrast ratio into a WCAG 2.2 conformance band. */
+/**
+ * WCAG 2.2 band for an unrounded contrast ratio.
+ * Do not pass a display-rounded ratio: 4.499 rounds to 4.50 and would be reported as AA.
+ */
 export function classifyContrast(ratio: number): ContrastLevel {
-  if (ratio >= 7) return "AAA";
-  if (ratio >= 4.5) return "AA";
-  if (ratio >= 3) return "AA-large";
+  if (ratio >= CONTRAST_AAA) return "AAA";
+  if (ratio >= CONTRAST_AA_NORMAL) return "AA";
+  if (ratio >= CONTRAST_AA_LARGE) return "AA-large";
   return "fail";
+}
+
+/**
+ * Two-decimal presentation of a contrast ratio.
+ * Never an input to pass/fail. When half-up rounding would cross 3:1, 4.5:1, or 7:1
+ * and the true ratio does not, the displayed value stays below that threshold.
+ */
+export function displayContrastRatio(ratio: number): number {
+  const rounded = Math.round(ratio * 100) / 100;
+  for (const threshold of [CONTRAST_AA_LARGE, CONTRAST_AA_NORMAL, CONTRAST_AAA]) {
+    if (ratio < threshold && rounded >= threshold) return Math.floor(ratio * 100) / 100;
+  }
+  return rounded;
+}
+
+export interface MeasuredContrast {
+  /** Unrounded WCAG ratio. Pass/fail reads this. */
+  ratio: number;
+  /** Two-decimal presentation. Never feed this back into classifyContrast. */
+  displayRatio: number;
+  level: ContrastLevel;
+  /** True when the unrounded ratio meets AA for normal text (4.5:1). */
+  passesNormalText: boolean;
+}
+
+/** Measure one pair. Decisions use `ratio` / `level` / `passesNormalText`, never `displayRatio`. */
+export function measureContrast(foreground: string, background: string): MeasuredContrast {
+  const ratio = contrastRatio(foreground, background);
+  const level = classifyContrast(ratio);
+  return {
+    ratio,
+    displayRatio: displayContrastRatio(ratio),
+    level,
+    passesNormalText: level === "AA" || level === "AAA",
+  };
 }
 
 // ─── Palette generation ───────────────────────────────────────────────────────
@@ -109,7 +155,7 @@ export function classifyContrast(ratio: number): ContrastLevel {
  * 3. Gaussian chroma tapering — chroma falls off symmetrically around the anchor
  *    (sigma = 350 in stop-space, matching the 0–950 range).
  * 4. Gamut clamp — binary-search max chroma that stays in sRGB.
- * 5. Contrast — WCAG ratio vs white, rounded to 2 dp.
+ * 5. Contrast — WCAG ratio vs white, stored at 2 dp for display only.
  */
 export function generatePalette(baseHex: string): ColorScale {
   const base = hexToOKLCH(baseHex);
@@ -152,8 +198,8 @@ export function generatePalette(baseHex: string): ColorScale {
     const hex = oklchToHex(newL, newC, newH);
     shades[String(stop)] = hex;
 
-    // 5. Contrast vs white
-    contrast[String(stop)] = Math.round(contrastRatio(hex, "#FFFFFF") * 100) / 100;
+    // 5. Contrast vs white — display rounding only. Bands are classified from the unrounded ratio.
+    contrast[String(stop)] = displayContrastRatio(contrastRatio(hex, "#FFFFFF"));
   }
 
   return {

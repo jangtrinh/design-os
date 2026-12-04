@@ -19,15 +19,15 @@
  *    COMPUTABLE. The check self-silences and the document is reported partially
  *    evaluated — never passed.
  */
-import { contrastRatio } from "./color-scale.js";
+import { measureContrast, CONTRAST_AA_LARGE } from "./color-scale.js";
 import { AA_NORMAL } from "./ds-a11y.js";
 import type { DesignFact } from "./design-facts/index.js";
 import { atLeast } from "./design-facts/index.js";
 import type { FloorFindingBase } from "./finding-schema.js";
 import { thr } from "./tell-thresholds.js";
 
-/** AA for large text: >= 24px, or >= 18.66px when bold. */
-export const AA_LARGE = 3;
+/** AA for large text: >= 24px, or >= 18.66px when bold. Compared against the unrounded ratio. */
+export const AA_LARGE: 3 = CONTRAST_AA_LARGE;
 
 /**
  * A type alias, not an `interface extends`: FloorFindingBase intersects a
@@ -202,8 +202,10 @@ export function checkComputedContrast(
 
     const type = typography.find((t) => t.at.nodeRef === ref) ?? typography.find((t) => t.at.line === f.at.line);
     const required = isLargeText(type?.sizePx, type?.weight) ? AA_LARGE : AA_NORMAL;
-    const ratio = Math.round(contrastRatio(`#${f.hex}`, `#${bg.hex}`) * 100) / 100;
-    if (ratio >= required) continue;
+    const measured = measureContrast(`#${f.hex}`, `#${bg.hex}`);
+    // Display rounding is not the decision. 4.499:1 prints near 4.50 and still fails 4.5:1.
+    if (measured.ratio >= required) continue;
+    const ratio = measured.displayRatio;
 
     // Built as two shapes, not one spread: RepairTarget's union REQUIRES a
     // nodeRef alongside a "nodes" scope, and a conditional spread erases that
