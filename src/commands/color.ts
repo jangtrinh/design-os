@@ -11,10 +11,10 @@ import { errText, errJson, ok, okJson } from "../core/output.js";
 import { hexToOKLCH, oklchToHex, ColorError } from "../core/color-convert.js";
 import {
   generatePalette,
-  contrastRatio,
-  classifyContrast,
+  measureContrast,
   STOPS,
 } from "../core/color-scale.js";
+import type { ContrastLevel } from "../core/color-scale.js";
 import { generateSemanticPalette } from "../core/color-roles.js";
 import {
   formatConvert,
@@ -24,6 +24,12 @@ import {
 } from "./color-format.js";
 
 const CMD = "color";
+
+/** Contrast of one scale stop against white. The band uses the unrounded ratio. */
+function contrastOnWhite(hex: string): { contrastWhite: number; wcag: ContrastLevel } {
+  const measured = measureContrast(hex, "#FFFFFF");
+  return { contrastWhite: measured.displayRatio, wcag: measured.level };
+}
 
 export const COLOR_HELP = `ui color — OKLCH color math
 
@@ -121,12 +127,10 @@ function runScale(parsed: ParsedArgs): CommandResult {
   try {
     const scale = generatePalette(hex);
     if (useJson) {
-      const stops = STOPS.map((stop) => ({
-        stop,
-        hex: scale.shades[String(stop)] ?? "",
-        contrastWhite: scale.contrast[String(stop)] ?? 0,
-        wcag: classifyContrast(scale.contrast[String(stop)] ?? 0),
-      }));
+      const stops = STOPS.map((stop) => {
+        const hex = scale.shades[String(stop)] ?? "";
+        return { stop, hex, ...contrastOnWhite(hex) };
+      });
       return okJson(cmd, {
         baseHex: scale.baseHex,
         anchorStop: scale.anchorStop,
@@ -160,8 +164,9 @@ function runContrast(parsed: ParsedArgs): CommandResult {
     // Validate both colors exist before computing
     hexToOKLCH(hex1);
     hexToOKLCH(hex2);
-    const ratio = Math.round(contrastRatio(hex1, hex2) * 100) / 100;
-    const level = classifyContrast(ratio);
+    const measured = measureContrast(hex1, hex2);
+    const ratio = measured.displayRatio;
+    const level = measured.level;
     if (useJson) {
       return okJson(cmd, { fg: hex1, bg: hex2, ratio, wcag: level });
     }
@@ -210,8 +215,7 @@ function runSemantic(parsed: ParsedArgs): CommandResult {
         stops: STOPS.map((stop) => ({
           stop,
           hex: entry.scale.shades[String(stop)] ?? "",
-          contrastWhite: entry.scale.contrast[String(stop)] ?? 0,
-          wcag: classifyContrast(entry.scale.contrast[String(stop)] ?? 0),
+          ...contrastOnWhite(entry.scale.shades[String(stop)] ?? ""),
         })),
       }));
       return okJson(cmd, { entries });

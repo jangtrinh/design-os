@@ -1,10 +1,11 @@
 /**
  * Text rendering helpers for `ui color` subcommand output.
  *
- * Pure string transforms — no I/O, no color math. Kept separate from
- * color.ts to respect the ~200-line file guideline.
+ * String transforms for `ui color`. The WCAG band comes from `measureContrast`
+ * (the unrounded ratio); this file does not re-derive it from the rounded number.
+ * Kept separate from color.ts to respect the ~200-line file guideline.
  */
-import { STOPS } from "../core/color-scale.js";
+import { STOPS, measureContrast } from "../core/color-scale.js";
 import type { ColorScale, ContrastLevel } from "../core/color-scale.js";
 import type { OKLCH } from "../core/color-convert.js";
 import type { SemanticPalette } from "../core/color-roles.js";
@@ -36,8 +37,9 @@ export function formatScale(scale: ColorScale): string {
   for (const stop of STOPS) {
     const key = String(stop);
     const hex = scale.shades[key] ?? "?";
-    const ratio = scale.contrast[key] ?? 0;
-    const level = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "AA-large" : "fail";
+    const measured = /^#[0-9A-Fa-f]{6}$/.test(hex) ? measureContrast(hex, "#FFFFFF") : undefined;
+    const ratio = measured?.displayRatio ?? scale.contrast[key] ?? 0;
+    const level: ContrastLevel = measured?.level ?? "fail";
     const anchor = stop === scale.anchorStop ? " ◀ anchor" : "";
     lines.push(
       `${String(stop).padEnd(6)} ${hex.padEnd(10)} ${ratio.toFixed(2).padEnd(10)} ${WCAG_LABEL[level]}${anchor}`,

@@ -6,7 +6,7 @@
  * tested with golden assertions. Do not reorder sections without updating
  * the test golden counts.
  */
-import { generatePalette, STOPS, contrastRatio } from "./color-scale.js";
+import { generatePalette, STOPS, contrastRatio, measureContrast, CONTRAST_AA_LARGE } from "./color-scale.js";
 import { hexToOKLCH, oklchToHex } from "./color-convert.js";
 import { createEmptyRegistry } from "./registry-store.js";
 import type { PersonaRecord } from "./persona-loader.js";
@@ -146,8 +146,6 @@ function buildColorCategory(hex: string): Record<string, { $value: string; $type
 
 type ColorCat = Record<string, { $value: string; $type: "color" }>;
 
-/** AA contrast for normal text. */
-const AA_NORMAL = 4.5;
 const PURE_WHITE = "#FFFFFF";
 
 /** Resolved hex of a stop in a built color category (all STOPS are present post-generation). */
@@ -156,12 +154,12 @@ function stopHex(cat: ColorCat, stop: number): string {
 }
 
 /**
- * Does `fg` clear AA on `bg`? Rounds the ratio to 2 dp FIRST, matching `ds a11y`'s
- * own comparison exactly (ds-a11y.ts rounds before the ≥4.5 test), so the picker
- * and the auditor never disagree on a borderline pair.
+ * Does `fg` clear AA for normal text on `bg`?
+ * Same decision as `ui ds a11y`: the unrounded ratio. A pair that prints as 4.50
+ * is not selected when its true ratio is under 4.5, so the picker and the audit agree.
  */
 function clearsAA(fg: string, bg: string): boolean {
-  return Math.round(contrastRatio(fg, bg) * 100) / 100 >= AA_NORMAL;
+  return measureContrast(fg, bg).passesNormalText;
 }
 
 /**
@@ -264,7 +262,7 @@ export function pickAccentFg(
  * non-text affordances. Lower than the 4.5 text floor because these are not read as
  * glyphs; they only need to be perceivable against their surface.
  */
-const AA_NONTEXT = 3;
+const AA_NONTEXT = CONTRAST_AA_LARGE;
 
 /**
  * Pick a focus-ring primary stop (returns `{primary.NNN}`) that is visible on `surfaceHex`.

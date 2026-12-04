@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { run } from "../src/cli.js";
 import { checkTokenContrast, parsePairs, renderA11yReport } from "../src/core/ds-a11y.js";
+import { contrastRatio } from "../src/core/color-scale.js";
 import type { ResolvedToken } from "../src/core/token-model.js";
 
 const tok = (path: string, value: string): ResolvedToken => ({ path, type: "color", value });
@@ -68,6 +69,34 @@ describe("ds-a11y — checkTokenContrast", () => {
     const r = checkTokenContrast(mixed);
     expect(r.inferred).toBe(true);
     expect(r.unresolved).not.toContain("typography-sizes.text-2xl");
+  });
+
+  it("a pair just under 4.5:1 does not pass AA, and a pair at or above 4.5:1 does", () => {
+    // #5A7C87 on white is ~4.499:1. Rounding half-up to 2 dp yields 4.50, which used to pass.
+    const underHex = "#5A7C87";
+    const overHex = "#5A7E73";
+    const surface = "#FFFFFF";
+    const underRatio = contrastRatio(underHex, surface);
+    const overRatio = contrastRatio(overHex, surface);
+    expect(underRatio).toBeGreaterThan(4.49);
+    expect(underRatio).toBeLessThan(4.5);
+    expect(Math.round(underRatio * 100) / 100).toBeGreaterThanOrEqual(4.5);
+    expect(overRatio).toBeGreaterThanOrEqual(4.5);
+
+    const r = checkTokenContrast(
+      [tok("text.under", underHex), tok("text.over", overHex), tok("bg.default", surface)],
+      [["text.under", "bg.default"], ["text.over", "bg.default"]],
+    );
+    const under = r.pairs.find((p) => p.text === "text.under")!;
+    const over = r.pairs.find((p) => p.text === "text.over")!;
+    expect(under.passesNormalText).toBe(false);
+    expect(under.level).toBe("AA-large");
+    expect(under.ratio).toBeLessThan(4.5);
+    expect(over.passesNormalText).toBe(true);
+    expect(over.level).toBe("AA");
+    expect(r.failures.map((f) => f.text)).toEqual(["text.under"]);
+    expect(renderA11yReport(r)).toContain("text.under on bg.default");
+    expect(renderA11yReport(r)).toContain("fails normal-text AA");
   });
 
   it("(L5) a COLOR token that looks textish but has no hex IS still reported unresolved", () => {

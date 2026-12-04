@@ -152,6 +152,21 @@ describe("auditAccessibility for flat M3 role pairs", () => {
     expect(rows[0]!.status).toBe("PASS");
   });
 
+  it("warns when a flat pair is just under 4.5:1 and passes a pair at or above 4.5:1", () => {
+    const doc = (onPrimary: string) => parseDesignMd(
+      `---\nname: "Border"\nversion: "1.0"\ncolors:\n  primary: "#ffffff"\n  on-primary: "${onPrimary}"\n---\n\n## 1. Visual Theme & Atmosphere\n`,
+    );
+    // #5A7C87 on white is ~4.499:1 and rounds half-up to 4.50.
+    const under = auditAccessibility(doc("#5A7C87"));
+    expect(under.some((row) => row.status === "PASS")).toBe(false);
+    expect(under.find((row) => row.rule === "wcag-body-contrast-warn")?.status).toBe("WARN");
+
+    const over = auditAccessibility(doc("#5A7E73"));
+    expect(over).toHaveLength(1);
+    expect(over[0]?.rule).toBe("wcag-body-contrast");
+    expect(over[0]?.status).toBe("PASS");
+  });
+
   it("fails WCAG contrast when flat M3 pair is #94a3b8 vs #cbd5e1 (< 3.0:1)", () => {
     const lowContrast = `---\nname: "LowContrast"\nversion: "1.0"\ncolors:\n  primary: "#cbd5e1"\n  on-primary: "#94a3b8"\n---\n\n## 1. Visual Theme & Atmosphere\n`;
     const rows = auditAccessibility(parseDesignMd(lowContrast));

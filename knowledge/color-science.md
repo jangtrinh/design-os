@@ -87,6 +87,8 @@ Conformance bands the binary reports back:
 - **AA-large** — ratio ≥ 3 (passes for large text and UI components only)
 - **fail** — ratio < 3
 
+A band is met only by the unrounded ratio. 4.499:1 does not meet 4.5:1 for normal text, even when two-decimal display would show 4.50. The same rule applies at 3:1 and 7:1.
+
 ### How to reason with contrast
 
 - **Default to AA.** 4.5:1 for body copy, 3:1 for large text and interactive

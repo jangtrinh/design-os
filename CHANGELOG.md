@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04
+
+### Fixed
+- **Contrast pass/fail no longer rounds up to a WCAG threshold.** `ui ds a11y`, rendered contrast, DESIGN.md contrast audit, persona foreground picking, and `ui color` classification compare the unrounded ratio. A pair at about 4.499:1 no longer passes AA for normal text when two-decimal display would show 4.50. Display rounding stays presentation-only and does not cross 3:1, 4.5:1, or 7:1 when the true ratio is below that threshold.
+
 ## 2026-11-17 - ease-design 0.8.0
 
 Dual-dialect Stitch `DESIGN.md` support, multi-framework `--project` token discovery, self-contained & live CDP HTML snapshots, active-DS prompt-plan raw-hex protection, and Codex plugin capabilities. Each item is described in full in its dated entry below.

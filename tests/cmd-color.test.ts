@@ -83,6 +83,19 @@ describe("ui color scale", () => {
 });
 
 describe("ui color contrast", () => {
+  it("does not report AA for a pair just under 4.5:1, and does for a pair at or above 4.5:1", () => {
+    const under = captureRun(["color", "contrast", "#5A7C87", "#FFFFFF", "--json"]);
+    expect(under.code).toBe(0);
+    const underJson = JSON.parse(under.out) as { data: { ratio: number; wcag: string } };
+    expect(underJson.data.ratio).toBeLessThan(4.5);
+    expect(underJson.data.wcag).toBe("AA-large");
+
+    const over = captureRun(["color", "contrast", "#5A7E73", "#FFFFFF", "--json"]);
+    expect(over.code).toBe(0);
+    const overJson = JSON.parse(over.out) as { data: { wcag: string } };
+    expect(overJson.data.wcag).toBe("AA");
+  });
+
   it("--json: black on white ≈ 21, AAA", () => {
     const { code, out } = captureRun(["color", "contrast", "#000000", "#FFFFFF", "--json"]);
     expect(code).toBe(0);
