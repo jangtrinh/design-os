@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-11 - Landing SEO and Vietnamese explainer
+
+User-visible change on the GitHub Pages site only. The npm package version is unchanged.
+
+### Added
+- Vietnamese explainer at `site/vi/` (Pages URL `/vi/`): table of contents, question headings, feature list, comparison table, install steps, honest limits, and FAQPage JSON-LD in Vietnamese.
+- Reciprocal `hreflang` (`en`, `vi`, `x-default`) on the English landing and the Vietnamese page.
+- BreadcrumbList JSON-LD, `dateModified` of 2026-12-11, and `/vi/` in `site/sitemap.xml`.
+
+### Changed
+- English landing title, H1, meta description, first paragraph, and several H2s now lead with DESIGN:OS.
+- `site/llms.txt` and `llms.txt` each name the `/vi/` page in one line.
+- `site/robots.txt` records an allow for GPTBot, ClaudeBot, PerplexityBot, and Google-Extended. Crawlers of this project site read `https://jangtrinh.github.io/robots.txt`, not this file.
+- After review: Vietnamese copy is product voice, the English FAQ heading is "DESIGN:OS FAQ", the one-item root BreadcrumbList is removed, and instrument-label text uses `--c-gray-1100` so it clears 4.5:1 on the canvas.
+
 ## 2026-11-17 - ease-design 0.8.0
 
 Dual-dialect Stitch `DESIGN.md` support, multi-framework `--project` token discovery, self-contained & live CDP HTML snapshots, active-DS prompt-plan raw-hex protection, and Codex plugin capabilities. Each item is described in full in its dated entry below.
