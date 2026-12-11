@@ -1,3 +1,17 @@
+# Answer-engine crawlers are allowed. The wildcard rule allows them too.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
 User-agent: *
 Allow: /
+
 Sitemap: https://jangtrinh.github.io/design-os/sitemap.xml

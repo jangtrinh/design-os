@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DESIGN:OS là gì? CLI thiết kế miễn phí</title>
+<meta name="description" content="DESIGN:OS là gì? CLI thiết kế miễn phí cho Claude Code, Codex và Antigravity. Kernel tất định, không gọi model. Giấy phép source-available (PolyForm Shield).">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://jangtrinh.github.io/design-os/vi/">
+<link rel="alternate" hreflang="en" href="https://jangtrinh.github.io/design-os/">
+<link rel="alternate" hreflang="vi" href="https://jangtrinh.github.io/design-os/vi/">
+<link rel="alternate" hreflang="x-default" href="https://jangtrinh.github.io/design-os/">
+<link rel="alternate" type="text/plain" href="https://jangtrinh.github.io/design-os/llms.txt" title="LLM documentation">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="DESIGN:OS là gì? CLI thiết kế miễn phí">
+<meta property="og:description" content="DESIGN:OS là gì? CLI thiết kế miễn phí cho Claude Code, Codex và Antigravity. Kernel tất định, không gọi model. Giấy phép source-available (PolyForm Shield).">
+<meta property="og:url" content="https://jangtrinh.github.io/design-os/vi/">
+<meta property="og:image" content="https://jangtrinh.github.io/design-os/landing/examples/opah-poster.jpg">
+<meta property="og:image:alt" content="Khung đầu bản ghi OPAH ONE: trang sản phẩm drone cuộn theo scroll, một site công khai làm bằng DESIGN:OS">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../landing/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "DESIGN:OS",
+      "alternateName": "ease-design",
+      "applicationCategory": "DeveloperApplication",
+      "description": "DESIGN:OS là CLI thiết kế miễn phí cho Claude Code, Codex và Antigravity. Mô tả giao diện bằng lời. Kernel tất định không gọi model. Giấy phép source-available (PolyForm Shield).",
+      "url": "https://jangtrinh.github.io/design-os/vi/",
+      "downloadUrl": "https://www.npmjs.com/package/ease-design",
+      "softwareVersion": "0.8.0",
+      "dateModified": "2026-12-11",
+      "inLanguage": "vi",
+      "license": "https://polyformproject.org/licenses/shield/1.0.0",
+      "author": { "@type": "Person", "name": "Jang Trịnh", "url": "https://github.com/jangtrinh" },
+      "sameAs": ["https://github.com/jangtrinh/design-os", "https://www.npmjs.com/package/ease-design"],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "inLanguage": "vi",
+      "dateModified": "2026-12-11",
+      "url": "https://jangtrinh.github.io/design-os/vi/",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "DESIGN:OS có miễn phí không?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Có. DESIGN:OS miễn phí để dùng và sửa, kể cả cho việc khách hàng có trả tiền. Giấy phép là source-available (PolyForm Shield 1.0.0): không được bán lại hoặc dựng sản phẩm cạnh tranh từ nó. Không có gì trên trang này để bán." }
+        },
+        {
+          "@type": "Question",
+          "name": "Kernel của DESIGN:OS có gọi model hoặc cần API key không?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Không. Kernel ui tất định lo định tuyến, kiểm tra hợp đồng và ranh giới tuyên bố đóng khi không đạt. Agent CLI của bạn viết phần triển khai. Không API key, không phone-home." }
+        },
+        {
+          "@type": "Question",
+          "name": "DESIGN:OS chạy với coding agent nào?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Claude Code, Codex CLI và Antigravity, qua lệnh /ui:* do ui init --runtime cài vào. README còn mô tả cách copy skill cho Gemini CLI, OpenCode, Cursor và Windsurf. Những đường copy đó không được README liệt kê là giá trị --runtime." }
+        },
+        {
+          "@type": "Question",
+          "name": "DESIGN:OS xuất ra cái gì?",
+          "acceptedAnswer": { "@type": "Answer", "text": "HTML cho bề mặt web. SwiftUI trước, cho nhánh native macOS, iOS và iPadOS đang ở mức provisional. Nhánh tùy chọn ghi lên canvas thiết kế: auto-layout, instance thật, biến gắn token. Nhánh đó cần bản scan từ Bridge. CLI không tự tải thư viện." }
+        },
+        {
+          "@type": "Question",
+          "name": "Provisional nghĩa là gì với nhánh native?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Nhánh đó định tuyến và tạo việc được ngay hôm nay. Khả năng tiếp cận khi chạy thật, bằng chứng trên thiết bị và sự chấp nhận của chủ sở hữu vẫn là các cổng xét riêng. Trang chủ nói rõ điều này, không giấu." }
+        },
+        {
+          "@type": "Question",
+          "name": "Plugin canvas nằm ở repo nào?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Ở repo riêng design-os-figma-plugin: plugin, CLI figma-agent và bản mirror 1:1, đánh phiên bản và phát hành tách khỏi CLI này. Trang của nó: https://jangtrinh.github.io/design-os-figma-plugin/" }
+        },
+        {
+          "@type": "Question",
+          "name": "DESIGN:OS khác file DESIGN.md hoặc builder có host ở điểm nào?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sàn là code: linter tất định chạy trên mọi bản giao, lỗi chặn không nhận QUALIFIED. File thiết kế bằng văn xuôi không từ chối output. Trang chủ cũng nói chỗ các hướng khác mạnh hơn: file DESIGN.md hoặc Claude Design dựng màn hình đầu nhanh hơn và không cần cài, agent canvas trong IDE có bề mặt sửa hình mà CLI này không có, builder có host deploy hộ." }
+        },
+        {
+          "@type": "Question",
+          "name": "Cài DESIGN:OS như thế nào?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Node 20 trở lên. npm install -g ease-design rồi ui doctor. Trong dự án: ui init --runtime claude, hoặc codex, hoặc antigravity. Studio đầy đủ là git clone rồi ./setup.sh, và trang chủ ghi Node 22 trở lên cho đường đó. Các bước đầy đủ nằm ở mục cài đặt phía trên." }
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "name": "DESIGN:OS là gì? CLI thiết kế miễn phí",
+      "url": "https://jangtrinh.github.io/design-os/vi/",
+      "inLanguage": "vi",
+      "dateModified": "2026-12-11",
+      "isPartOf": { "@type": "WebSite", "name": "DESIGN:OS", "url": "https://jangtrinh.github.io/design-os/" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "DESIGN:OS", "item": "https://jangtrinh.github.io/design-os/" },
+        { "@type": "ListItem", "position": 2, "name": "DESIGN:OS là gì?", "item": "https://jangtrinh.github.io/design-os/vi/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="ds-skip-link" href="#main">Tới nội dung</a>
+<div class="ds-shell">
+  <nav class="ds-shell-nav" aria-label="Chính">
+    <a class="wordmark" href="https://www.jang.work/">JANG<span>®</span></a>
+    <div class="home-nav-links">
+      <a class="ds-tab" href="#la-gi">Là gì</a>
+      <a class="ds-tab" href="#agent">Agent</a>
+      <a class="ds-tab" href="#cai-dat">Cài đặt</a>
+      <a class="ds-tab" href="../" hreflang="en" lang="en">English</a>
+      <a class="ds-tab" href="https://github.com/jangtrinh/design-os">GitHub</a>
+    </div>
+  </nav>
+
+  <main id="main" class="ds-shell-main">
+    <section aria-labelledby="title">
+      <p class="ds-heading eyebrow" data-level="3">design:os · cli thiết kế · npm ease-design · cập nhật 11.12.2026</p>
+      <h1 id="title" class="ds-heading" data-level="1">DESIGN:OS: mô tả giao diện bằng lời thường. Nhận UI đã qua cổng kiểm tra bằng code.</h1>
+      <p class="lede">DESIGN:OS là CLI thiết kế miễn phí, chạy nhiều runtime, bạn gọi từ Claude Code, Codex CLI hoặc Antigravity bằng lệnh <code>/ui:*</code>. Gói npm tên <code>ease-design</code>, lệnh là <code>ui</code>. Kernel tất định định tuyến, kiểm tra hợp đồng và từ chối tuyên bố chưa đủ điều kiện. Kernel không gọi model. Không có gì trên trang này để bán. Giấy phép là source-available (PolyForm Shield).</p>
+      <div class="hero-actions">
+        <a class="ds-btn-pill" data-tone="solid" href="#cai-dat">Cài DESIGN:OS</a>
+        <a class="text-link" href="../" hreflang="en" lang="en">English</a>
+        <a class="text-link" href="https://github.com/jangtrinh/design-os#readme">README trên GitHub</a>
+      </div>
+    </section>
+
+    <section class="prose" aria-labelledby="toc-h">
+      <h2 id="toc-h">Mục lục</h2>
+      <ol>
+        <li><a href="#la-gi">DESIGN:OS là gì?</a></li>
+        <li><a href="#agent">DESIGN:OS hoạt động với coding agent như thế nào?</a></li>
+        <li><a href="#cai-dat">Cài DESIGN:OS và thử một trang như thế nào?</a></li>
+        <li><a href="#tinh-nang">DESIGN:OS có những lệnh và cổng kiểm tra nào?</a></li>
+        <li><a href="#so-sanh">DESIGN:OS khác file DESIGN.md ở điểm nào?</a></li>
+        <li><a href="#gioi-han">Giới hạn thật của DESIGN:OS là gì?</a></li>
+        <li><a href="#mien-phi">DESIGN:OS có miễn phí không?</a></li>
+        <li><a href="#faq">Câu hỏi thường gặp về DESIGN:OS</a></li>
+      </ol>
+    </section>
+
+    <section class="prose" id="la-gi" aria-labelledby="la-gi-h">
+      <h2 id="la-gi-h">DESIGN:OS là gì?</h2>
+      <p>DESIGN:OS đọc token, component và tài liệu mà dự án đã có, rồi biên dịch chúng vào một kho <code>design/</code> được niêm phong. README gọi đó là một ontology chuẩn. Coding agent của bạn nạp kho này trước mỗi việc, dùng đúng tên và đúng giá trị của dự án, rồi chạy cổng tất định trên thứ nó tạo ra. CLI tự nó không gọi model và không gửi gì ra khỏi máy bạn.</p>
+      <p>Kho đó, theo bảng trong README, gồm năm phần:</p>
+      <table>
+        <thead><tr><th>File</th><th>Nó giữ gì</th></tr></thead>
+        <tbody>
+          <tr><td><code>design.tokens.json</code></td><td>Token W3C DTCG: primitive, alias ngữ nghĩa, mode Light và Dark</td></tr>
+          <tr><td><code>component-registry.json</code></td><td>Mỗi component theo đúng tên của chủ sở hữu, kèm variant, state và token nó dùng</td></tr>
+          <tr><td><code>soul.md</code></td><td>Lập trường đã tuyên bố: hệ không bao giờ làm gì, luôn làm gì, và nói năng ra sao</td></tr>
+          <tr><td><code>ds.manifest.json</code></td><td>Generation, persona, và các hash niêm phong kho</td></tr>
+          <tr><td><code>guidelines/</code></td><td>Gói hướng dẫn có trích dẫn, biên từ kho, ruling và glossary</td></tr>
+        </tbody>
+      </table>
+      <p>Ba lệnh ghi kho: <code>ui ingest-css-ds</code>, <code>ui ingest-figma-ds</code> và <code>ui ds import</code>. Sau đó <code>ui ds kit plan</code>, <code>prepare</code>, <code>validate</code>, <code>adopt</code> và <code>verify</code> đưa một bộ component từ bản chụp tới trạng thái đã xác minh và đã nhận. Token đổi qua <code>ui ds change-token</code> và <code>ui ds set-role</code>. Sửa tay phá niêm phong: <code>ui ds status</code> và <code>ui ds context</code> báo lệch hash cho tới khi đổi đi qua CLI hoặc <code>ui ds reseal</code>.</p>
+      <h3>Nguồn token mà README thực sự nhận</h3>
+      <p>Token tới từ custom property trong CSS (<code>ui designmd extract-tokens</code>), từ một bản scan thư viện thiết kế làm bằng Bridge, hoặc từ file <code>tokens.json</code> phẳng. Component tới từ export trong code của bạn, hoặc từ cùng bản scan đó. <code>CONTEXT.md</code> và <code>ontology/glossary.yaml</code> cung cấp thuật ngữ của dự án. README nói thẳng: đường CSS chỉ đọc custom property. Đường file thiết kế cần bản scan từ Bridge. CLI không tự cài dependency và không tự tải thư viện đó.</p>
+      <p><code>ui tokens</code> biên token DTCG ra CSS, Tailwind, hoặc biến trên canvas thiết kế. <code>ui color</code> làm toán màu OKLCH. Đây là việc của kernel, không phải một lời hứa về chất lượng thị giác ngoài những cổng kiểm tra đã nêu.</p>
+    </section>
+
+    <section class="prose" id="agent" aria-labelledby="agent-h">
+      <h2 id="agent-h">DESIGN:OS hoạt động với coding agent như thế nào?</h2>
+      <p>DESIGN:OS tách hai vai. Agent của bạn viết phần triển khai. Kernel <code>ui</code> quyết định bản đó có đủ điều kiện hay không. Kernel không giữ API key, không gọi model, không phone-home. Trang chủ nói câu này bằng một câu: prose thì model có thể nói vòng qua, linter thì không.</p>
+      <h3>Ba bước trong README</h3>
+      <ol>
+        <li><strong>Hệ thiết kế của bạn.</strong> <code>ui scan</code> phát hiện framework, cách style và thư mục component. Token và component đi vào từ các nguồn ở trên.</li>
+        <li><strong>Ontology chuẩn.</strong> Mọi nguồn biên vào cùng kho <code>design/</code>. <code>ui ds context</code> in khối ngữ cảnh mà agent nạp trước.</li>
+        <li><strong>Agent thiết kế của bạn.</strong> <code>ui init</code> viết skill, lệnh <code>/ui</code> và luật định tuyến cho Claude Code, Antigravity hoặc Codex. <code>ui agents init</code> thêm ba agent đặt theo tên dự án: designer, curator, và figma-hand, từ một roster, cho cả ba runtime đó. Designer tra từng component bằng <code>ui registry lookup</code>. <code>ui gate</code> chấm những gì agent dựng: layout, khả năng tiếp cận, taste, tell, copy và cách dùng design system, trong một phán quyết.</li>
+      </ol>
+      <p>README ghi một ranh giới nữa: <code>ui agents init</code> render một roster cho Claude Code, Codex và Antigravity. <code>ui init --with-agents</code> chỉ viết agent của Claude Code.</p>
+      <h3>Sáu lệnh dùng hàng ngày</h3>
+      <p>Trang chủ liệt kê sáu động từ. Nghĩa dưới đây lấy đúng từ trang đó, không thêm hành vi.</p>
+      <ul>
+        <li><code>/ui:generate</code>: ý định còn mỏng được biên thành brief có kiểu và hợp đồng sinh. Một ứng viên được render, sửa và giao theo trạng thái xét.</li>
+        <li><code>/ui:learn</code>: đưa hệ có sẵn vào. Biên design system từ bằng chứng của chính dự án.</li>
+        <li><code>/ui:iterate</code> và <code>/ui:refine</code>: chỉnh bằng lời thường, diff từng dòng, chấm lại. Niêm phong hash của design system giữ nguyên.</li>
+        <li><code>/ui:from-url</code>: rút design system của một site đang sống thành thư mục mang đi được: spec, token, audit.</li>
+        <li><code>/ui:to-figma</code>: ghi lên canvas thiết kế: auto-layout, instance thật, biến gắn token.</li>
+        <li><code>/ui:why</code>: hỏi vì sao một quyết định thiết kế cũ được đưa ra. Câu trả lời mang nguồn từ design memory.</li>
+      </ul>
+      <h3>Đường cài skill, và đường nào chưa được README gọi là runtime</h3>
+      <p><code>ui init --runtime</code> mà README và trang chủ nêu là <code>claude</code>, <code>codex</code>, <code>antigravity</code>, hoặc <code>--all</code>. Claude Code còn có đường plugin: <code>/plugin marketplace add jangtrinh/design-os</code> rồi <code>/plugin install design-os@design-os</code>.</p>
+      <p>README mô tả thêm cách copy thư mục skill, không gọi đó là <code>--runtime</code>. Codex: clone repo, copy <code>skills/design-os</code> vào <code>~/.codex/skills/design-os</code> và copy <code>prompts/doctor.md</code>. Gemini CLI và Antigravity: copy skill vào <code>~/.gemini/skills/design-os</code>. OpenCode, Cursor và Windsurf: copy skill vào <code>~/.agents/skills/design-os</code>. Repo còn có <code>.codex-plugin/plugin.json</code> cho Codex nhận plugin. Kiểm tra một bản clone bằng <code>python3 scripts/self_check.py</code>, hoặc chạy <code>/doctor</code> trong Claude Code hoặc Codex.</p>
+      <p>Nếu một harness không nằm trong danh sách trên, trang này không nói là nó được hỗ trợ.</p>
+    </section>
+
+    <section class="prose" id="cai-dat" aria-labelledby="cai-dat-h">
+      <h2 id="cai-dat-h">Cài DESIGN:OS và thử một trang như thế nào?</h2>
+      <p>Kernel npm cần Node 20 trở lên. Studio đầy đủ mà trang chủ mô tả (recall, a11y đã render, nhánh tay thiết kế) là <code>git clone</code> rồi <code>./setup.sh</code>, và trang đó ghi Node 22 trở lên cho đường studio. Hai mức Node này khác nhau. Đừng trộn.</p>
+      <h3>Đường ngắn trên trang chủ</h3>
+      <ol class="steps">
+        <li>Cài kernel và kiểm tra máy.
+<pre class="ds-code"><code>npm install -g ease-design
+ui doctor</code></pre>
+        </li>
+        <li>Gắn vào dự án bạn muốn thiết kế, rồi mở agent CLI trong dự án đó.
+<pre class="ds-code"><code>cd ~/code/your-app
+ui init --runtime claude</code></pre>
+          <p>Thay <code>claude</code> bằng <code>codex</code> hoặc <code>antigravity</code> nếu bạn dùng runtime đó.</p>
+        </li>
+        <li>Trong agent, mô tả trang. Câu dưới là ví dụ nguyên văn trên trang tiếng Anh, không phải một kết quả đã đo.
+<pre class="ds-code"><code>/ui:generate a pricing page for a developer-tools SaaS, 3 tiers, dark theme</code></pre>
+        </li>
+      </ol>
+      <p>Trang chủ gọi đó là cả vòng: mô tả, kích hoạt, biên dịch, xét. Đã có app thì chạy <code>/ui:learn</code> trước, để design system được biên từ bằng chứng của chính sản phẩm.</p>
+      <h3>Đường quickstart trong README</h3>
+      <p>README bắt đầu bằng <code>npx</code>, không bắt buộc cài global:</p>
+<pre class="ds-code"><code>npx ease-design scan
+npx ease-design init --runtime claude
+npx ease-design onboard</code></pre>
+      <p><code>scan</code> hỏi dự án đang có tín hiệu thiết kế nào. <code>onboard</code> in checklist và lệnh tiếp theo. Cả hai được README đánh dấu là chỉ đọc với cặp <code>ui scan</code> và <code>ui onboard</code>.</p>
+      <p>Khi dự án đã có CSS custom property, README đưa đường này. Lệnh giữ nguyên, tên <code>acme</code> là tên ví dụ trong README:</p>
+<pre class="ds-code"><code>npx ease-design designmd extract-tokens index.html --css styles.css --out extract.json
+npx ease-design ingest-css-ds extract.json --out capture --name acme
+npx ease-design ds import capture/tokens.json --dir . --name acme
+npx ease-design ds context</code></pre>
+      <p><code>ui ds context</code> là khối agent nạp đầu tiên. Muốn agent Claude Code gắn vào kho đó: <code>npx ease-design agents init</code>. README nói lệnh này tạo designer, curator và figma-hand.</p>
+    </section>
+
+    <section class="prose" id="tinh-nang" aria-labelledby="tinh-nang-h">
+      <h2 id="tinh-nang-h">DESIGN:OS có những lệnh và cổng kiểm tra nào?</h2>
+      <p>Danh sách ngắn, chỉ những gì README hoặc trang chủ đã viết. <code>ui --help</code> liệt kê mọi lệnh. <code>ui schema --json</code> in chữ ký máy đọc được cho từng lệnh. Trang này không bịa một con số tổng.</p>
+      <ul>
+        <li>Quét và checklist: <code>ui scan</code>, <code>ui onboard</code>.</li>
+        <li>Biên kho: <code>ui ingest-css-ds</code>, <code>ui ingest-figma-ds</code>, <code>ui ds import</code>, <code>ui ds kit</code>.</li>
+        <li>Ngữ cảnh và diff: <code>ui ds context</code>, <code>ui ds status</code>, <code>ui ds diff</code>, <code>ui ds a11y</code>.</li>
+        <li>Hướng dẫn: <code>ui ds guidelines build</code>, <code>check</code>, <code>export</code>.</li>
+        <li>Gắn agent: <code>ui init</code>, <code>ui agents init</code>.</li>
+        <li>Sàn phán quyết: <code>ui gate</code>, cộng các linter riêng bên dưới.</li>
+        <li>Token và màu: <code>ui tokens</code>, <code>ui color</code>. Sức khỏe máy: <code>ui doctor</code>.</li>
+      </ul>
+      <h3>Bốn linter mà README đếm</h3>
+      <table>
+        <thead><tr><th>Lệnh</th><th>README nói gì</th></tr></thead>
+        <tbody>
+          <tr><td><code>ui taste-lint</code></td><td>35 kiểm tra tuyệt đối: chuyển động, chữ, khoảng cách, trạng thái focus của UI sinh ra</td></tr>
+          <tr><td><code>ui validate-layout</code></td><td>20 kiểm tra: cấu trúc và tràn, bẫy <code>100vw</code>, thẻ không đóng, sticky và overflow</td></tr>
+          <tr><td><code>ui content-lint</code></td><td>15 kiểm tra copy thật: placeholder, lorem ipsum, tên chung, chữ in hoa la hét</td></tr>
+          <tr><td><code>ui tell-lint</code></td><td>43 kiểm tra, mọi ngôn ngữ: tell thiết kế trong HTML, JSX/TSX, Vue, Svelte, CSS, SwiftUI và Flutter</td></tr>
+        </tbody>
+      </table>
+      <p><code>ui gate</code> là thẩm phán sàn ghép các họ linter: layout, a11y, taste, tell, content, ds-usage. README nói <code>ui gate</code> và <code>ui ds a11y</code> là sàn, không phải tuyên bố đạt chuẩn. Trang chủ nói thêm <code>ui a11y-lint</code> kiểm WCAG tĩnh tầng 1 và tương phản cặp token ở mức AA, gồm hover và active, và nó không nói "compliant". Cùng trang còn nêu tầng đã render: axe-core trên Chrome thật, PNG tất định, và cổng hồi quy hình theo component. Trang này không cộng các số đó thành một điểm tổng.</p>
+      <p>Trang tiếng Anh còn ghi một nghiên cứu ba nhánh có kiểm soát: orchestration hơn prompt thô 1,77 điểm trung bình trong review mù, chín lần lặp đạt 8,96 trên 10. Cùng nghiên cứu tìm thấy hai lỗi tràn trên mobile, và nói ra. Đó là câu của trang chủ, gồm cả phần trượt.</p>
+      <h3>Ví dụ đã công bố</h3>
+      <p>README có gallery 28 grammar sơ đồ và biểu đồ. Mỗi artifact đã commit và qua linter của nó với không finding. Trang chủ nêu thêm bốn site công khai làm hết vòng bằng toolchain này: OPAH ONE, AURA, Robotic Arm và Rill Architecture. Mỗi repo ghi cách làm lại. Ảnh dưới là khung đầu bản ghi OPAH ONE.</p>
+      <img src="../landing/examples/opah-poster.jpg" width="1040" height="584" alt="Khung đầu bản ghi OPAH ONE: trang sản phẩm drone cuộn theo scroll, một site công khai làm bằng DESIGN:OS">
+      <p>Trang chủ mô tả OPAH ONE: 343 khung WebP hai tầng, màu nhấn lấy từ footage, năm cổng lint đã khai báo thì xanh. AURA: một giá trị scroll tua một phim 289 khung dưới persona Liquid Glass. Robotic Arm: cánh tay Three.js lắp từ wireframe rồi nổ thành blueprint có nhãn, trên một giá trị scroll. Rill Architecture: kể không gian bằng ảnh dưới parallax GSAP, gồm hero, phân tích site và một chuỗi dính. Link sống nằm trên <a href="../">trang tiếng Anh</a>.</p>
+    </section>
+
+    <section class="prose" id="so-sanh" aria-labelledby="so-sanh-h">
+      <h2 id="so-sanh-h">DESIGN:OS khác file DESIGN.md ở điểm nào?</h2>
+      <p>Bảng này chỉ chép những câu trang chủ đã nói, kể cả chỗ các hướng khác mạnh hơn. Không có hàng nào hạ một công cụ khác.</p>
+      <table>
+        <thead>
+          <tr><th>Việc</th><th>DESIGN:OS</th><th>File DESIGN.md</th><th>Agent canvas trong IDE</th><th>Builder có host</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Giá của chính công cụ này</td><td>Miễn phí. Không bán.</td><td>Trang chủ không nêu giá</td><td>Trang chủ không nêu giá</td><td>Trang chủ không nêu giá</td></tr>
+          <tr><td>Màn hình đầu</td><td>Cần cài, rồi mô tả</td><td>File DESIGN.md hoặc Claude Design dựng nhanh hơn, không cần cài</td><td>Trang chủ không so tốc độ màn hình đầu</td><td>Trang chủ không so tốc độ màn hình đầu</td></tr>
+          <tr><td>Từ chối bản không đạt</td><td>Linter tất định. Lỗi chặn không nhận QUALIFIED</td><td>Văn xuôi không từ chối output</td><td>Trang chủ không gán khả năng này</td><td>Trang chủ không gán khả năng này</td></tr>
+          <tr><td>Sửa hình trên canvas</td><td>CLI này không có bề mặt đó</td><td>Không nêu</td><td>Có bề mặt sửa hình</td><td>Không nêu</td></tr>
+          <tr><td>Deploy hộ</td><td>Không</td><td>Không nêu</td><td>Không nêu</td><td>Deploy hộ bạn</td></tr>
+          <tr><td>Kernel gọi model</td><td>Không. Không API key</td><td>Không áp dụng</td><td>Không nêu</td><td>Không nêu</td></tr>
+        </tbody>
+      </table>
+      <p>Trang tiếng Anh còn để ngỏ ba việc của chính DESIGN:OS: hiệu chỉnh Qualified Delivery, ngưỡng taste từ 7 trở lên chỉ được chỉnh bằng lập luận, và các nhánh native đang ở mức bảo đảm provisional. README ghi giới hạn ở mục Limits.</p>
+    </section>
+
+    <section class="prose" id="gioi-han" aria-labelledby="gioi-han-h">
+      <h2 id="gioi-han-h">Giới hạn thật của DESIGN:OS là gì?</h2>
+      <p>README có một mục Limits. Đây là bản tiếng Việt của đúng các gạch đầu dòng đó.</p>
+      <ul>
+        <li>CLI biên dịch, kiểm tra và niêm phong. Nó không gọi model, không cài dependency, không tải một thư viện thiết kế. Agent là coding agent của bạn.</li>
+        <li><code>ui agents init</code> render một roster cho Claude Code, Codex và Antigravity. <code>ui init --with-agents</code> chỉ viết agent Claude Code.</li>
+        <li>Đường file thiết kế cần bản scan từ Bridge. Đường CSS chỉ đọc custom property.</li>
+        <li>Bản chụp chỉ đầy đủ bằng nguồn của nó. Bản chụp thiếu thì vẫn thiếu. Cổng của kit từ chối đánh dấu hoàn tất.</li>
+        <li><code>ui gate</code> và <code>ui ds a11y</code> là sàn, không phải tuyên bố đạt chuẩn.</li>
+      </ul>
+      <p>Trang chủ định nghĩa provisional cho nhánh native macOS, iOS và iPadOS: nhánh định tuyến và tạo việc được hôm nay, trong khi khả năng tiếp cận lúc chạy, bằng chứng thiết bị và sự chấp nhận của chủ sở hữu vẫn là cổng xét riêng. Output web là HTML. Output native là SwiftUI trước. Trang này không thêm nền tảng nào ngoài những tên đó.</p>
+      <p>Phiên bản trong kho, theo CHANGELOG, là 0.8.0 ngày 17.11.2026. Badge npm trên trang tiếng Anh đọc số đang phát hành trên registry. Trang này không chép một số badge vào câu chữ, vì badge đổi theo registry.</p>
+    </section>
+
+    <section class="prose" id="mien-phi" aria-labelledby="mien-phi-h">
+      <h2 id="mien-phi-h">DESIGN:OS có miễn phí không?</h2>
+      <p>Có. README ghi: miễn phí để dùng và sửa, kể cả cho việc khách hàng có trả tiền. Bạn không được bán lại nó hoặc dựng sản phẩm cạnh tranh từ nó. Giấy phép là source-available (PolyForm Shield 1.0.0), file <a href="https://github.com/jangtrinh/design-os/blob/main/LICENSE">LICENSE</a>. Không phải một giấy phép nào khác. Không có gì trên trang này để bán. Dữ liệu có cấu trúc của trang ghi giá 0 USD.</p>
+      <p>Tác giả là Jang Trịnh. Kênh nói về agent thiết kế, tiếng Việt kèm thuật ngữ Anh, nằm ở <a href="https://www.youtube.com/@designosbyjang">design:os by Jang</a>. README trỏ ba video dài hơn và một chuỗi sáu tập ngắn. Trang này không tóm tắt nội dung video ngoài câu README đã viết.</p>
+    </section>
+
+    <section class="prose faq" id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">Câu hỏi thường gặp về DESIGN:OS</h2>
+      <details open>
+        <summary>DESIGN:OS có miễn phí không?</summary>
+        <p>Có. DESIGN:OS miễn phí để dùng và sửa, kể cả cho việc khách hàng có trả tiền. Giấy phép là source-available (PolyForm Shield 1.0.0): không được bán lại hoặc dựng sản phẩm cạnh tranh từ nó. Không có gì trên trang này để bán.</p>
+      </details>
+      <details>
+        <summary>Kernel của DESIGN:OS có gọi model hoặc cần API key không?</summary>
+        <p>Không. Kernel <code>ui</code> tất định lo định tuyến, kiểm tra hợp đồng và ranh giới tuyên bố đóng khi không đạt. Agent CLI của bạn viết phần triển khai. Không API key, không phone-home.</p>
+      </details>
+      <details>
+        <summary>DESIGN:OS chạy với coding agent nào?</summary>
+        <p>Claude Code, Codex CLI và Antigravity, qua lệnh <code>/ui:*</code> do <code>ui init --runtime</code> cài vào. README còn mô tả cách copy skill cho Gemini CLI, OpenCode, Cursor và Windsurf. Những đường copy đó không được README liệt kê là giá trị <code>--runtime</code>.</p>
+      </details>
+      <details>
+        <summary>DESIGN:OS xuất ra cái gì?</summary>
+        <p>HTML cho bề mặt web. SwiftUI trước, cho nhánh native macOS, iOS và iPadOS đang ở mức provisional. Nhánh tùy chọn ghi lên canvas thiết kế: auto-layout, instance thật, biến gắn token. Nhánh đó cần bản scan từ Bridge. CLI không tự tải thư viện.</p>
+      </details>
+      <details>
+        <summary>Provisional nghĩa là gì với nhánh native?</summary>
+        <p>Nhánh định tuyến và tạo việc được ngay hôm nay. Khả năng tiếp cận khi chạy thật, bằng chứng trên thiết bị và sự chấp nhận của chủ sở hữu vẫn là các cổng xét riêng. Trang chủ nói rõ, không giấu.</p>
+      </details>
+      <details>
+        <summary>Plugin canvas nằm ở repo nào?</summary>
+        <p>Ở repo riêng <a href="https://github.com/jangtrinh/design-os-figma-plugin">design-os-figma-plugin</a>: plugin, CLI figma-agent và bản mirror 1:1, đánh phiên bản và phát hành tách khỏi CLI này. Trang của nó: <a href="https://jangtrinh.github.io/design-os-figma-plugin/">jangtrinh.github.io/design-os-figma-plugin</a>.</p>
+      </details>
+      <details>
+        <summary>DESIGN:OS khác file DESIGN.md hoặc builder có host ở điểm nào?</summary>
+        <p>Sàn là code: linter tất định chạy trên mọi bản giao, lỗi chặn không nhận QUALIFIED. File thiết kế bằng văn xuôi không từ chối output. Trang chủ cũng nói chỗ các hướng khác mạnh hơn: file DESIGN.md hoặc Claude Design dựng màn hình đầu nhanh hơn và không cần cài, agent canvas trong IDE có bề mặt sửa hình mà CLI này không có, builder có host deploy hộ.</p>
+      </details>
+      <details>
+        <summary>Cài DESIGN:OS như thế nào?</summary>
+        <p>Node 20 trở lên. <code>npm install -g ease-design</code> rồi <code>ui doctor</code>. Trong dự án: <code>ui init --runtime claude</code>, hoặc <code>codex</code>, hoặc <code>antigravity</code>. Studio đầy đủ là <code>git clone</code> rồi <code>./setup.sh</code>, và trang chủ ghi Node 22 trở lên cho đường đó. Các bước đầy đủ nằm ở mục cài đặt phía trên.</p>
+      </details>
+    </section>
+
+    <section class="prose" aria-labelledby="doc-h">
+      <h2 id="doc-h">Đọc tiếp</h2>
+      <ul>
+        <li><a href="../" hreflang="en">Trang tiếng Anh</a></li>
+        <li><a href="https://github.com/jangtrinh/design-os#readme">README</a></li>
+        <li><a href="https://www.npmjs.com/package/ease-design">ease-design trên npm</a></li>
+        <li><a href="https://github.com/jangtrinh/design-os/blob/main/LICENSE">PolyForm Shield 1.0.0</a></li>
+        <li><a href="https://github.com/jangtrinh/design-os/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="../slides.html">Bộ slide kiến trúc</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="ds-shell-footer">
+    <div class="ds-shell-footer-inner">
+      <a class="wordmark" href="https://www.jang.work/">JANG<span>®</span></a>
+      <nav class="ds-shell-footer-nav" aria-label="Chân trang">
+        <a class="ds-tab" href="../" hreflang="en" lang="en">English</a>
+        <a class="ds-tab" href="https://github.com/jangtrinh/design-os">GitHub</a>
+        <a class="ds-tab" href="https://www.npmjs.com/package/ease-design">npm</a>
+        <a class="ds-tab" href="https://github.com/jangtrinh/design-os/blob/main/LICENSE">PolyForm Shield</a>
+        <a class="ds-tab" href="#main">Lên đầu trang</a>
+      </nav>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
