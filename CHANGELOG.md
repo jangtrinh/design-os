@@ -12,7 +12,8 @@ User-visible change on the GitHub Pages site only. The npm package version is un
 ### Changed
 - English landing title, H1, meta description, first paragraph, and several H2s now lead with DESIGN:OS.
 - `site/llms.txt` and `llms.txt` each name the `/vi/` page in one line.
-- `site/robots.txt` explicitly allows GPTBot, ClaudeBot, PerplexityBot, and Google-Extended.
+- `site/robots.txt` records an allow for GPTBot, ClaudeBot, PerplexityBot, and Google-Extended. Crawlers of this project site read `https://jangtrinh.github.io/robots.txt`, not this file.
+- After review: Vietnamese copy is product voice, the English FAQ heading is "DESIGN:OS FAQ", the one-item root BreadcrumbList is removed, and instrument-label text uses `--c-gray-1100` so it clears 4.5:1 on the canvas.
 
 ## 2026-11-17 - ease-design 0.8.0
 

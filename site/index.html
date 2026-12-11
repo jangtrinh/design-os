@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DESIGN:OS: design CLI for Claude, Codex, Antigravity</title>
+<title>DESIGN:OS: design CLI for Claude Code, Codex, Antigravity</title>
 <meta name="description" content="DESIGN:OS is a free design CLI for Claude Code, Codex and Antigravity. Describe the UI in plain words. The kernel gates the result and never calls a model.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://jangtrinh.github.io/design-os/">
@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="vi_VN">
-<meta property="og:title" content="DESIGN:OS: design CLI for Claude, Codex, Antigravity">
+<meta property="og:title" content="DESIGN:OS: design CLI for Claude Code, Codex, Antigravity">
 <meta property="og:description" content="DESIGN:OS is a free design CLI for Claude Code, Codex and Antigravity. Describe the UI in plain words. The kernel gates the result and never calls a model.">
 <meta property="og:url" content="https://jangtrinh.github.io/design-os/">
 <meta property="og:image" content="https://jangtrinh.github.io/design-os/landing/examples/opah-poster.jpg">
@@ -34,11 +34,12 @@
   "@graph": [
     {
       "@type": "SoftwareApplication",
+      "@id": "https://jangtrinh.github.io/design-os/",
       "name": "DESIGN:OS",
       "alternateName": "ease-design",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Linux, Windows",
-      "description": "Design CLI for Claude Code, Codex and Antigravity: describe the UI in plain words, get production-grade web, Figma and SwiftUI output through deterministic taste gates.",
+      "description": "DESIGN:OS is a free design CLI for Claude Code, Codex and Antigravity. Describe the UI in plain words. The kernel gates the result and never calls a model.",
       "url": "https://jangtrinh.github.io/design-os/",
       "downloadUrl": "https://www.npmjs.com/package/ease-design",
       "softwareVersion": "0.8.0",
@@ -64,17 +65,11 @@
     },
     {
       "@type": "WebPage",
-      "name": "DESIGN:OS: design CLI for Claude, Codex, Antigravity",
+      "name": "DESIGN:OS: design CLI for Claude Code, Codex, Antigravity",
       "url": "https://jangtrinh.github.io/design-os/",
       "inLanguage": "en",
       "dateModified": "2026-12-11",
       "isPartOf": { "@type": "WebSite", "name": "DESIGN:OS", "url": "https://jangtrinh.github.io/design-os/" }
-    },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "DESIGN:OS", "item": "https://jangtrinh.github.io/design-os/" }
-      ]
     }
   ]
 }
@@ -205,7 +200,7 @@ ui init --runtime claude       # or: --runtime codex | --runtime antigravity</co
     </section>
 
     <section id="faq" class="faq" data-pace="chapter" aria-labelledby="faq-h">
-      <h2 id="faq-h" class="ds-heading" data-level="2">Is DESIGN:OS free?</h2>
+      <h2 id="faq-h" class="ds-heading" data-level="2">DESIGN:OS FAQ</h2>
       <details><summary>Is DESIGN:OS free? <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>Yes. DESIGN:OS is free to use and modify, including for paid client work. The license is source-available (PolyForm Shield 1.0.0): you may not resell it or build a competing product from it. Nothing on this page is for sale.</p></details>
       <details><summary>Does the kernel call a model or need an API key? <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>No. The deterministic ui kernel handles routing, contract validation and the fail-closed claim boundary; your own agent CLI writes the implementation. No API keys, no phone-home.</p></details>
       <details><summary>Which agent CLIs does it work with? <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>Claude Code, Codex CLI and Antigravity, through plain-language /ui:* commands installed by ui init --runtime &lt;name&gt;.</p></details>
