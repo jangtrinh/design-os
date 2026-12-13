@@ -65,7 +65,8 @@ strong{font-weight:var(--fw-semibold)}
 .ds-heading{display:flex;align-items:center;gap:var(--s-6);margin:0 0 var(--s-10);font-weight:var(--fw-display);text-wrap:balance}
 .ds-heading[data-level="1"]{display:block;max-width:22ch;font-size:clamp(var(--t-30),4.6vw,var(--t-48));font-weight:var(--fw-medium);line-height:var(--lh-tight);letter-spacing:var(--track-tight)}
 .ds-heading[data-level="2"]{font-size:var(--t-24);letter-spacing:var(--track-heading)}
-.ds-heading[data-level="3"]{margin-bottom:var(--s-6);color:var(--c-gray-900);font-family:var(--stack-mono);font-size:var(--t-13);font-weight:var(--fw-body);letter-spacing:var(--track-flat);text-transform:uppercase}
+/* Instrument labels are text, so they use gray-1100 (5.77:1 on #fcfcfc). gray-900 stays for icons. */
+.ds-heading[data-level="3"]{margin-bottom:var(--s-6);color:var(--c-gray-1100);font-family:var(--stack-mono);font-size:var(--t-13);font-weight:var(--fw-body);letter-spacing:var(--track-flat);text-transform:uppercase}
 .ds-heading[data-level="3"]::after{content:"";flex:1;height:1px;background:var(--c-preview-border)}
 .eyebrow{margin-bottom:var(--s-8)}
 .lede{font-size:var(--t-18);color:var(--c-gray-1100);max-width:56ch;margin-bottom:var(--s-12)}
@@ -105,7 +106,7 @@ strong{font-weight:var(--fw-semibold)}
 .register-row:first-child{padding-top:var(--s-8)}
 @media(min-width:640px){.register-row{grid-template-columns:var(--icon-20) 220px minmax(0,1fr);grid-template-areas:"icon label body";gap:var(--s-2) var(--s-8);padding-block:var(--s-8)}.register-row[data-icon="none"]{grid-template-columns:200px minmax(0,1fr);grid-template-areas:"label body"}}
 .register-row dt,.register-row h3{margin:0;font-size:var(--t-16);font-weight:var(--fw-semibold);line-height:var(--lh-text)}
-.register-row dt{font-family:var(--stack-mono);font-size:var(--t-13);font-weight:var(--fw-body);color:var(--c-gray-900);text-transform:uppercase;letter-spacing:var(--track-flat);padding-top:2px}
+.register-row dt{font-family:var(--stack-mono);font-size:var(--t-13);font-weight:var(--fw-body);color:var(--c-gray-1100);text-transform:uppercase;letter-spacing:var(--track-flat);padding-top:2px}
 .register-row dd,.register-row p{margin:0;color:var(--c-gray-1100);max-width:none}
 .register-row dd{color:var(--c-gray-1200)}
 .register-row h3 code{font-weight:var(--fw-medium)}
@@ -113,16 +114,17 @@ strong{font-weight:var(--fw-semibold)}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s-16);margin:0;padding-top:var(--s-2)}
 @media(min-width:640px){.facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .facts>div{padding-block:var(--s-6)}
-.facts dt{display:flex;align-items:center;gap:var(--s-3);font-family:var(--stack-mono);font-size:var(--t-13);color:var(--c-gray-900);text-transform:uppercase}
+.facts dt{display:flex;align-items:center;gap:var(--s-3);font-family:var(--stack-mono);font-size:var(--t-13);color:var(--c-gray-1100);text-transform:uppercase}
 .facts dt .ph{color:var(--c-gray-900)}
 .facts dd{margin:0;overflow-wrap:anywhere}
 .facts dd small{display:block;color:var(--c-gray-1100);font-size:var(--t-14)}
 
 .ds-code{margin:0 0 var(--s-8);padding:var(--s-6) var(--s-8);border-radius:var(--r-3);background:var(--c-gray-200);color:var(--c-gray-1200);font-family:var(--stack-mono);font-size:var(--t-13);line-height:var(--lh-ui);tab-size:4;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
 .ds-code code{font:inherit;white-space:pre}
+@media(max-width:640px){.ds-code code{white-space:pre-wrap;overflow-wrap:anywhere}}
 ol.steps{margin:0;padding-left:var(--s-10);counter-reset:step}
 ol.steps li{margin-bottom:var(--s-8);padding-left:var(--s-2)}
-ol.steps li::marker{font-family:var(--stack-mono);color:var(--c-gray-900);font-size:var(--t-13)}
+ol.steps li::marker{font-family:var(--stack-mono);color:var(--c-gray-1100);font-size:var(--t-13)}
 ol.steps .ds-code{margin-top:var(--s-3)}
 .aside{border-left:2px solid var(--c-gray-400);padding-left:var(--s-8);margin-top:var(--s-12);color:var(--c-gray-1100)}
 .aside p{max-width:62ch}
@@ -168,7 +170,7 @@ ol.steps .ds-code{margin-top:var(--s-3)}
 .prose{max-width:var(--w-reading,720px)}
 .prose>h1{margin:0 0 var(--s-8);font-size:var(--t-24);font-weight:var(--fw-display);letter-spacing:var(--track-heading);line-height:var(--lh-heading,1.333);text-wrap:balance}
 .prose>h2{margin:var(--s-24) 0 var(--s-6);font-size:var(--t-20);font-weight:var(--fw-display);letter-spacing:var(--track-heading);line-height:var(--lh-heading,1.333);text-wrap:balance}
-.prose>h3{display:flex;align-items:center;gap:var(--s-6);margin:var(--s-16) 0 var(--s-6);color:var(--c-gray-900);font-family:var(--stack-mono);font-size:var(--t-13);font-weight:var(--fw-body);letter-spacing:var(--track-flat);text-transform:uppercase}
+.prose>h3{display:flex;align-items:center;gap:var(--s-6);margin:var(--s-16) 0 var(--s-6);color:var(--c-gray-1100);font-family:var(--stack-mono);font-size:var(--t-13);font-weight:var(--fw-body);letter-spacing:var(--track-flat);text-transform:uppercase}
 .prose>h3::after{content:"";flex:1;height:1px;background:var(--c-preview-border)}
 .prose>h4{margin:var(--s-12) 0 var(--s-3);font-size:var(--t-16);font-weight:var(--fw-semibold)}
 .prose p{max-width:68ch}
@@ -177,18 +179,19 @@ ol.steps .ds-code{margin-top:var(--s-3)}
 .prose>p:first-of-type{color:var(--c-gray-1100);font-size:var(--t-18)}
 .prose ul,.prose ol{margin:0 0 var(--s-8);padding-left:var(--s-10)}
 .prose li{margin-bottom:var(--s-2);max-width:68ch}
-.prose li::marker{color:var(--c-gray-900)}
+.prose li::marker{color:var(--c-gray-1100)}
 .prose ol li::marker{font-family:var(--stack-mono);font-size:var(--t-13)}
 .prose hr{border:0;border-top:1px solid var(--c-gray-300);margin:var(--s-16) 0}
 .prose blockquote{margin:0 0 var(--s-8);padding-left:var(--s-8);border-left:2px solid var(--c-gray-400);color:var(--c-gray-1100)}
 .prose img{display:block;max-width:100%;height:auto;border:1px solid var(--c-preview-border);border-radius:var(--r-4);margin:var(--s-8) 0}
 .prose pre,.prose .highlight pre{margin:0 0 var(--s-8);padding:var(--s-6) var(--s-8);border-radius:var(--r-3);background:var(--c-gray-200);color:var(--c-gray-1200);font-family:var(--stack-mono);font-size:var(--t-13);line-height:var(--lh-ui);tab-size:4;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
 .prose pre code{font:inherit;white-space:pre}
+@media(max-width:640px){.prose pre code{white-space:pre-wrap;overflow-wrap:anywhere}}
 .prose .highlighter-rouge{margin:0 0 var(--s-8)}
 .prose .highlighter-rouge pre{margin:0}
 /* display:block so a wide register scrolls inside the column instead of widening the page. */
 .prose table{display:block;width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;border-collapse:collapse;margin:var(--s-4) 0 var(--s-12);font-size:var(--t-14);line-height:var(--lh-ui);font-variant-numeric:tabular-nums}
-.prose thead th{text-align:left;padding:var(--s-3) var(--s-4) var(--s-3) 0;color:var(--c-gray-900);font-family:var(--stack-mono);font-size:var(--t-13);font-weight:var(--fw-body);text-transform:uppercase;letter-spacing:var(--track-flat);border-bottom:1px solid var(--c-gray-300)}
+.prose thead th{text-align:left;padding:var(--s-3) var(--s-4) var(--s-3) 0;color:var(--c-gray-1100);font-family:var(--stack-mono);font-size:var(--t-13);font-weight:var(--fw-body);text-transform:uppercase;letter-spacing:var(--track-flat);border-bottom:1px solid var(--c-gray-300)}
 .prose tbody td{vertical-align:top;padding:var(--s-4) var(--s-4) var(--s-4) 0;color:var(--c-gray-1100)}
 .prose tbody td:first-child{color:var(--c-gray-1200);font-weight:var(--fw-medium)}
 .prose tbody tr:first-child td{padding-top:var(--s-6)}

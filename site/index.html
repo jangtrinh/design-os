@@ -7,16 +7,22 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DESIGN:OS — design CLI for Claude Code, Codex and Antigravity (npm ease-design)</title>
-<meta name="description" content="Design CLI for Claude Code, Codex and Antigravity: describe the UI in plain words, get production-grade web, Figma and SwiftUI output through deterministic taste gates.">
+<title>DESIGN:OS: design CLI for Claude Code, Codex, Antigravity</title>
+<meta name="description" content="DESIGN:OS is a free design CLI for Claude Code, Codex and Antigravity. Describe the UI in plain words. The kernel gates the result and never calls a model.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://jangtrinh.github.io/design-os/">
+<link rel="alternate" hreflang="en" href="https://jangtrinh.github.io/design-os/">
+<link rel="alternate" hreflang="vi" href="https://jangtrinh.github.io/design-os/vi/">
+<link rel="alternate" hreflang="x-default" href="https://jangtrinh.github.io/design-os/">
 <link rel="alternate" type="text/plain" href="https://jangtrinh.github.io/design-os/llms.txt" title="LLM documentation">
 <meta property="og:type" content="website">
-<meta property="og:title" content="DESIGN:OS — design CLI for Claude Code, Codex and Antigravity">
-<meta property="og:description" content="Design CLI for Claude Code, Codex and Antigravity: describe the UI in plain words, get production-grade web, Figma and SwiftUI output through deterministic taste gates.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:title" content="DESIGN:OS: design CLI for Claude Code, Codex, Antigravity">
+<meta property="og:description" content="DESIGN:OS is a free design CLI for Claude Code, Codex and Antigravity. Describe the UI in plain words. The kernel gates the result and never calls a model.">
 <meta property="og:url" content="https://jangtrinh.github.io/design-os/">
 <meta property="og:image" content="https://jangtrinh.github.io/design-os/landing/examples/opah-poster.jpg">
+<meta property="og:image:alt" content="First frame of the OPAH ONE recording: a scroll-scrub drone product page generated with DESIGN:OS">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,14 +34,16 @@
   "@graph": [
     {
       "@type": "SoftwareApplication",
+      "@id": "https://jangtrinh.github.io/design-os/",
       "name": "DESIGN:OS",
       "alternateName": "ease-design",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Linux, Windows",
-      "description": "Design CLI for Claude Code, Codex and Antigravity: describe the UI in plain words, get production-grade web, Figma and SwiftUI output through deterministic taste gates.",
+      "description": "DESIGN:OS is a free design CLI for Claude Code, Codex and Antigravity. Describe the UI in plain words. The kernel gates the result and never calls a model.",
       "url": "https://jangtrinh.github.io/design-os/",
       "downloadUrl": "https://www.npmjs.com/package/ease-design",
-      "softwareVersion": "0.6.1",
+      "softwareVersion": "0.8.0",
+      "dateModified": "2026-12-11",
       "license": "https://polyformproject.org/licenses/shield/1.0.0",
       "author": { "@type": "Person", "name": "Jang Trịnh", "url": "https://github.com/jangtrinh" },
       "sameAs": ["https://github.com/jangtrinh/design-os", "https://www.npmjs.com/package/ease-design"],
@@ -43,7 +51,10 @@
     },
     {
       "@type": "FAQPage",
+      "inLanguage": "en",
+      "dateModified": "2026-12-11",
       "mainEntity": [
+        { "@type": "Question", "name": "Is DESIGN:OS free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. DESIGN:OS is free to use and modify, including for paid client work. The license is source-available (PolyForm Shield 1.0.0): you may not resell it or build a competing product from it. Nothing on this page is for sale." } },
         { "@type": "Question", "name": "Does the kernel call a model or need an API key?", "acceptedAnswer": { "@type": "Answer", "text": "No. The deterministic ui kernel handles routing, contract validation and the fail-closed claim boundary; your own agent CLI writes the implementation. No API keys, no phone-home." } },
         { "@type": "Question", "name": "Which agent CLIs does it work with?", "acceptedAnswer": { "@type": "Answer", "text": "Claude Code, Codex CLI and Antigravity, through plain-language /ui:* commands installed by ui init --runtime <name>." } },
         { "@type": "Question", "name": "What does it output?", "acceptedAnswer": { "@type": "Answer", "text": "Production HTML for web surfaces, idiomatic Figma through the opt-in Figma hand, and SwiftUI-first native macOS, iOS and iPadOS routes marked provisional." } },
@@ -51,6 +62,14 @@
         { "@type": "Question", "name": "Where is the Figma plugin?", "acceptedAnswer": { "@type": "Answer", "text": "In its own repository, design-os-figma-plugin: the plugin, the figma-agent CLI and the 1:1 mirror, versioned and released separately." } },
         { "@type": "Question", "name": "How is it different from a DESIGN.md file or a hosted UI builder?", "acceptedAnswer": { "@type": "Answer", "text": "The floor is code: deterministic linters run on every delivery and a blocking breach cannot receive a QUALIFIED verdict. A prose design file cannot refuse output; this can." } }
       ]
+    },
+    {
+      "@type": "WebPage",
+      "name": "DESIGN:OS: design CLI for Claude Code, Codex, Antigravity",
+      "url": "https://jangtrinh.github.io/design-os/",
+      "inLanguage": "en",
+      "dateModified": "2026-12-11",
+      "isPartOf": { "@type": "WebSite", "name": "DESIGN:OS", "url": "https://jangtrinh.github.io/design-os/" }
     }
   ]
 }
@@ -86,37 +105,38 @@
   <main id="main" class="ds-shell-main">
     <section aria-labelledby="title">
       <p class="ds-heading eyebrow" data-level="3">design:os · design CLI · npm ease-design</p>
-      <h1 id="title" class="ds-heading" data-level="1">Describe the interface in plain words. Get production-grade UI back, gated by code.</h1>
-      <p class="lede">A multi-runtime design CLI you drive from Claude Code, Codex CLI or Antigravity with <code>/ui:*</code> commands. One design system; web, Figma and Apple-native execution. The deterministic <code>ui</code> kernel routes, validates contracts and refuses unqualified claims; it never calls a model.</p>
-      <p class="badges"><a href="https://www.npmjs.com/package/ease-design"><img src="https://img.shields.io/npm/v/ease-design?style=for-the-badge&label=npm%20ease-design" alt="npm ease-design: v0.6.1" height="28" onerror="this.onerror=null;this.hidden=true"></a>
-        <a href="https://github.com/jangtrinh/design-os/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/jangtrinh/design-os/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI" height="28" onerror="this.onerror=null;this.hidden=true"></a>
+      <h1 id="title" class="ds-heading" data-level="1">DESIGN:OS: Describe the interface in plain words. Get production-grade UI back, gated by code.</h1>
+      <p class="lede">DESIGN:OS is a free multi-runtime design CLI you drive from Claude Code, Codex CLI or Antigravity with <code>/ui:*</code> commands. One design system; web, Figma and Apple-native execution. The deterministic <code>ui</code> kernel routes, validates contracts and refuses unqualified claims; it never calls a model. Nothing on this page is for sale. The license is source-available (PolyForm Shield).</p>
+      <p class="badges"><a href="https://www.npmjs.com/package/ease-design"><img src="https://img.shields.io/npm/v/ease-design?style=for-the-badge&label=npm%20ease-design" alt="npm package ease-design" height="28" onerror="this.onerror=null;this.hidden=true"></a>
+        <a href="https://github.com/jangtrinh/design-os/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/jangtrinh/design-os/ci.yml?branch=main&style=for-the-badge&label=CI" alt="GitHub Actions CI status on the main branch" height="28" onerror="this.onerror=null;this.hidden=true"></a>
         <a href="https://github.com/jangtrinh/design-os/releases"><img src="https://img.shields.io/github/v/release/jangtrinh/design-os?style=for-the-badge" alt="Latest release" height="28" onerror="this.onerror=null;this.hidden=true"></a>
         <a href="https://github.com/jangtrinh/design-os/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Shield_1.0.0-202020?style=for-the-badge" alt="License: PolyForm Shield 1.0.0" height="28" onerror="this.onerror=null;this.hidden=true"></a>
         <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-6DA55F?style=for-the-badge&logo=node.js&logoColor=white" alt="Node ≥ 20" height="28" onerror="this.onerror=null;this.hidden=true">
         <img src="https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" height="28" onerror="this.onerror=null;this.hidden=true">
-        <img src="https://img.shields.io/badge/figma-%23F24E1E.svg?style=for-the-badge&logo=figma&logoColor=white" alt="Figma" height="28" onerror="this.onerror=null;this.hidden=true">
+        <img src="https://img.shields.io/badge/figma-%23F24E1E.svg?style=for-the-badge&logo=figma&logoColor=white" alt="Figma surface, listed with web and SwiftUI" height="28" onerror="this.onerror=null;this.hidden=true">
         <img src="https://img.shields.io/badge/Claude_Code-Codex_·_Antigravity-202020?style=for-the-badge&logo=anthropic&logoColor=white" alt="Claude Code · Codex · Antigravity" height="28" onerror="this.onerror=null;this.hidden=true">
         <img src="https://img.shields.io/badge/kernel-no_model_calls-202020?style=for-the-badge" alt="kernel: no model calls" height="28" onerror="this.onerror=null;this.hidden=true"></p>
       <div class="hero-actions">
         <a class="ds-btn-pill" data-tone="solid" href="#install"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,128a8,8,0,0,1-3,6.25l-40,32a8,8,0,1,1-10-12.5L107.19,128,75,102.25a8,8,0,1,1,10-12.5l40,32A8,8,0,0,1,128,128Zm48,24H136a8,8,0,0,0,0,16h40a8,8,0,0,0,0-16Zm56-96V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56ZM216,200V56H40V200H216Z"/></svg>npm i -g ease-design</a>
         <a class="text-link" href="https://github.com/jangtrinh/design-os#readme"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>Read the README on GitHub <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg></a>
+        <a class="text-link" href="vi/" hreflang="vi" lang="vi">Tiếng Việt</a>
       </div>
     </section>
 
     <section data-pace="tight" aria-labelledby="facts-h">
-      <h2 id="facts-h" class="ds-heading" data-level="3">What it is</h2>
+      <h2 id="facts-h" class="ds-heading" data-level="3">What is DESIGN:OS?</h2>
       <dl class="facts">
         <div><dt><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/></svg>Install</dt><dd><code>npm i -g ease-design</code><small>the <code>ui</code> binary, zero runtime deps</small></dd></div>
         <div><dt><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M223.68,66.15,135.68,18h0a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32h0l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z"/></svg>Kernel</dt><dd>47 commands<small>deterministic, network-free, no model calls</small></dd></div>
         <div><dt><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z"/></svg>Tests</dt><dd>3,955 kernel tests<small>plus deterministic static and rendered gates</small></dd></div>
         <div><dt><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,72H208V64a24,24,0,0,0-24-24H40A24,24,0,0,0,16,64v96a24,24,0,0,0,24,24H152v8a24,24,0,0,0,24,24h48a24,24,0,0,0,24-24V96A24,24,0,0,0,224,72ZM40,168a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H184a8,8,0,0,1,8,8v8H176a24,24,0,0,0-24,24v72Zm192,24a8,8,0,0,1-8,8H176a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Zm-96,16a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h40A8,8,0,0,1,136,208Zm80-96a8,8,0,0,1-8,8H192a8,8,0,0,1,0-16h16A8,8,0,0,1,216,112Z"/></svg>Surfaces</dt><dd>Web · Figma · SwiftUI<small>macOS, iOS, iPadOS marked provisional</small></dd></div>
         <div><dt><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M117.31,134l-72,64a8,8,0,1,1-10.63-12L100,128,34.69,70A8,8,0,1,1,45.32,58l72,64a8,8,0,0,1,0,12ZM216,184H120a8,8,0,0,0,0,16h96a8,8,0,0,0,0-16Z"/></svg>Agents</dt><dd>Claude Code · Codex · Antigravity<small><code>ui init --runtime &lt;name&gt;</code></small></dd></div>
-        <div><dt><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z"/></svg>License</dt><dd>PolyForm Shield 1.0.0<small>Node ≥ 20</small></dd></div>
+        <div><dt><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z"/></svg>License</dt><dd>PolyForm Shield 1.0.0<small>Free. Source-available. Node ≥ 20</small></dd></div>
       </dl>
     </section>
 
     <section id="why" data-pace="chapter" aria-labelledby="why-h">
-      <h2 id="why-h" class="ds-heading" data-level="2">Why this, compared with a DESIGN.md file, an IDE design agent or a hosted builder</h2>
+      <h2 id="why-h" class="ds-heading" data-level="2">How does DESIGN:OS differ from a DESIGN.md file or a hosted builder?</h2>
       <p>What DESIGN:OS does that the alternatives do not, or do differently. Every claim below is stated in the README with its evidence.</p>
       <div class="register">
         <div class="register-row"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" data-size="20"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg><h3>The floor is code</h3><p>Deterministic linters run on every delivery; a blocking breach cannot receive a <code>QUALIFIED</code> verdict. Prose guidance a model can talk itself past; a linter it cannot.</p></div>
@@ -132,7 +152,7 @@
     </section>
 
     <section class="floor" data-pace="default" aria-labelledby="floor-h">
-      <h2 id="floor-h" class="ds-heading" data-level="2">The machine floor</h2>
+      <h2 id="floor-h" class="ds-heading" data-level="2">How does DESIGN:OS check every delivery?</h2>
       <p>Every standard ships an emitter and a linter in the same commit. Each run reports what it could not do as loudly as what it found.</p>
       <div class="register">
         <div class="register-row" data-icon="none"><h3>ui taste-lint · 34</h3><p>The generated-UI tells: <code>transition: all</code>, layout keyframes, missing reduced-motion, overshoot easing, italic display headings, the violet gradient.</p></div>
@@ -145,7 +165,7 @@
     </section>
 
     <section id="install" data-pace="chapter" aria-labelledby="install-h">
-      <h2 id="install-h" class="ds-heading" data-level="2">Install once</h2>
+      <h2 id="install-h" class="ds-heading" data-level="2">How do you install DESIGN:OS?</h2>
 <pre class="ds-code"><code>npm install -g ease-design     # installs the ui kernel (zero runtime deps)
 ui doctor                      # verify the install is healthy</code></pre>
       <p>Wire it into the project you want to design for, then open your agent CLI in that project.</p>
@@ -156,7 +176,7 @@ ui init --runtime claude       # or: --runtime codex | --runtime antigravity</co
     </section>
 
     <section data-pace="tight" aria-labelledby="verbs-h">
-      <h2 id="verbs-h" class="ds-heading" data-level="3">Six daily verbs</h2>
+      <h2 id="verbs-h" class="ds-heading" data-level="3">How does DESIGN:OS work with coding agents?</h2>
       <div class="register">
         <div class="register-row" data-icon="none"><h3><code>/ui:generate</code></h3><p>Weak intent compiled into a typed brief and generation contract; one candidate rendered, repaired and delivered by qualification status.</p></div>
         <div class="register-row" data-icon="none"><h3><code>/ui:learn</code></h3><p>Brownfield onboarding: compile the design system from your project’s own evidence.</p></div>
@@ -180,7 +200,8 @@ ui init --runtime claude       # or: --runtime codex | --runtime antigravity</co
     </section>
 
     <section id="faq" class="faq" data-pace="chapter" aria-labelledby="faq-h">
-      <h2 id="faq-h" class="ds-heading" data-level="2">FAQ</h2>
+      <h2 id="faq-h" class="ds-heading" data-level="2">DESIGN:OS FAQ</h2>
+      <details><summary>Is DESIGN:OS free? <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>Yes. DESIGN:OS is free to use and modify, including for paid client work. The license is source-available (PolyForm Shield 1.0.0): you may not resell it or build a competing product from it. Nothing on this page is for sale.</p></details>
       <details><summary>Does the kernel call a model or need an API key? <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>No. The deterministic ui kernel handles routing, contract validation and the fail-closed claim boundary; your own agent CLI writes the implementation. No API keys, no phone-home.</p></details>
       <details><summary>Which agent CLIs does it work with? <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>Claude Code, Codex CLI and Antigravity, through plain-language /ui:* commands installed by ui init --runtime &lt;name&gt;.</p></details>
       <details><summary>What does it output? <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary><p>Production HTML for web surfaces, idiomatic Figma through the opt-in Figma hand, and SwiftUI-first native macOS, iOS and iPadOS routes marked provisional.</p></details>
@@ -229,6 +250,7 @@ ui init --runtime claude       # or: --runtime codex | --runtime antigravity</co
         <a class="ds-tab" href="https://github.com/jangtrinh/design-os"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a>
         <a class="ds-tab" href="https://www.npmjs.com/package/ease-design">npm</a>
         <a class="ds-tab" href="https://github.com/jangtrinh/design-os/blob/main/LICENSE">PolyForm Shield</a>
+        <a class="ds-tab" href="vi/" hreflang="vi" lang="vi">Tiếng Việt</a>
         <a class="ds-tab" href="#main">Back to top</a>
       </nav>
     </div>

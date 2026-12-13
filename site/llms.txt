@@ -7,6 +7,7 @@ A multi-runtime design CLI driven from Claude Code, Codex CLI or Antigravity wit
 ## Documentation
 
 - [Landing Page](https://jangtrinh.github.io/design-os/): Overview of design CLI, runtime gates, examples, and installation.
+- [DESIGN:OS là gì? (Tiếng Việt)](https://jangtrinh.github.io/design-os/vi/): Vietnamese page: what DESIGN:OS is, how it works with coding agents, install steps, FAQ, and honest limits.
 - [Design OS Slides](https://jangtrinh.github.io/design-os/slides.html): Interactive slide deck detailing system design and architecture.
 - [GitHub Repository](https://github.com/jangtrinh/design-os): Source code, package distribution, and contribution guide.
 - [npm Package](https://www.npmjs.com/package/ease-design): Official npm registry package for ease-design.
