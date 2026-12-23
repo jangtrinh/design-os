@@ -34,9 +34,11 @@ After `init`, drive generation through the project's `/ui:*` commands. Keep the 
 ## 4. CLI & Diagnostic Commands
 
 ```bash
-# Confirm this skill folder is complete (run from the skill directory,
-# or pass the absolute path of scripts/self_check.py)
+# From inside the installed design-os skill directory
 python3 scripts/self_check.py
+
+# Or pass the skill folder explicitly
+python3 <path-to-design-os-skill>/scripts/self_check.py
 
 # Wire this project for your agent (or --all)
 npx ease-design init --runtime <claude|codex|antigravity>

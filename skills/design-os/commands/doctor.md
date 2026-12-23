@@ -7,14 +7,13 @@ allowed-tools: Bash, Read, Glob
 
 Run a read-only diagnostic check of the installed `design-os` skill and the `ease-design` CLI. Do **not** modify, create, or delete any files during this check.
 
-`SKILL_DIR` is the absolute path of the folder that contains this skill's `SKILL.md`.
-
 ## Steps
 
-1. **Run the skill-folder self-check**:
+1. **Run the skill-folder self-check** from inside the installed `design-os` skill directory:
    ```bash
-   python3 "$SKILL_DIR/scripts/self_check.py"
+   python3 scripts/self_check.py
    ```
+   Or pass the skill folder explicitly: `python3 <path-to-design-os-skill>/scripts/self_check.py`.
 2. **Check the published CLI**:
    ```bash
    npx ease-design doctor

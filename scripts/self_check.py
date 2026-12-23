@@ -112,6 +112,20 @@ def main() -> int:
     if not skills:
         issues.append("missing skills/<slug>/SKILL.md")
 
+    skill_llms = ROOT / "skills/design-os/llms.txt"
+    repo_llms = ROOT / "llms.txt"
+    if skill_llms.is_file() and repo_llms.is_file():
+        if skill_llms.read_text(encoding="utf-8") != repo_llms.read_text(encoding="utf-8"):
+            issues.append("skills/design-os/llms.txt is out of sync with llms.txt")
+
+    skill_privacy = ROOT / "skills/design-os/PRIVACY.md"
+    if skill_privacy.is_file():
+        privacy_text = skill_privacy.read_text(encoding="utf-8")
+        if "PolyForm Shield" not in privacy_text or "source-available" not in privacy_text:
+            issues.append("skills/design-os/PRIVACY.md must name PolyForm Shield and source-available")
+        if "open source" in privacy_text.lower():
+            issues.append("skills/design-os/PRIVACY.md incorrectly describes the license as open source")
+
     skill_check = ROOT / "skills/design-os/scripts/self_check.py"
     if skill_check.is_file():
         result = subprocess.run(

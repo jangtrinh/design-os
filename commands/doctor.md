@@ -11,7 +11,7 @@ Run a read-only diagnostic check of the `design-os` installation and repository 
 
 1. **Run the deterministic self-check script**:
    - Inside a `design-os` checkout: `python3 scripts/self_check.py`
-   - After a skill-only install: `python3 "$SKILL_DIR/scripts/self_check.py"` where `SKILL_DIR` is the installed `design-os` skill folder
+   - After a skill-only install: from inside the installed `design-os` skill directory, run `python3 scripts/self_check.py`, or run `python3 <path-to-design-os-skill>/scripts/self_check.py`
 
 2. **Check installed skill locations** across active agent harnesses:
    - Claude Code: `~/.claude/skills/design-os/SKILL.md` or `.claude-plugin/marketplace.json`
