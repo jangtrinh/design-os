@@ -133,7 +133,7 @@ cp -R /tmp/design-os/skills/design-os/* ~/.agents/skills/design-os/
 rm -rf /tmp/design-os
 ```
 
-Check a clone of this repository with `python3 scripts/self_check.py`, or run `/doctor` in Claude Code or Codex.
+Check a clone of this repository with `python3 scripts/self_check.py`. After a skill-only install, run `python3 scripts/self_check.py` from the copied `design-os` skill folder. Or run `/doctor` in Claude Code or Codex.
 
 ## Examples
 

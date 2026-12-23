@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -30,6 +31,12 @@ REQUIRED_FILES = (
     "docs/cookbook.md",
     "commands/doctor.md",
     "prompts/doctor.md",
+    "skills/design-os/SKILL.md",
+    "skills/design-os/PRIVACY.md",
+    "skills/design-os/llms.txt",
+    "skills/design-os/docs/cookbook.md",
+    "skills/design-os/commands/doctor.md",
+    "skills/design-os/scripts/self_check.py",
 )
 
 
@@ -104,6 +111,19 @@ def main() -> int:
     skills = list((ROOT / "skills").glob("*/SKILL.md")) if (ROOT / "skills").is_dir() else []
     if not skills:
         issues.append("missing skills/<slug>/SKILL.md")
+
+    skill_check = ROOT / "skills/design-os/scripts/self_check.py"
+    if skill_check.is_file():
+        result = subprocess.run(
+            [sys.executable, str(skill_check)],
+            cwd=str(skill_check.parent.parent),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout).strip() or f"exit {result.returncode}"
+            issues.append(f"skills/design-os self-check failed: {detail}")
 
     if issues:
         for item in issues:

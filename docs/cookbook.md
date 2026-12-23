@@ -21,8 +21,11 @@ Copy-paste recipes for **DESIGN:OS CLI** (`skills/design-os/SKILL.md`).
 ## 4. CLI & Diagnostic Commands
 
 ```bash
-# Run deterministic offline self-check
+# Run deterministic offline self-check of this repository clone
 python3 scripts/self_check.py
+
+# After a skill-only install, check the copied skill folder instead
+python3 skills/design-os/scripts/self_check.py
 
 # Wire this project for your agent (or --all)
 npx ease-design init --runtime <claude|codex|antigravity>
