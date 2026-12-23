@@ -1,6 +1,8 @@
 node_modules/
 dist/
 coverage/
+__pycache__/
+*.pyc
 *.local
 *.log
 .DS_Store

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 - Self-contained design-os skill folder
+
+### Fixed
+- **`skills/design-os/` is installable on its own**: the skill now ships `scripts/self_check.py`, `docs/cookbook.md`, `commands/doctor.md`, `llms.txt`, and `PRIVACY.md` beside `SKILL.md`, and every command names the published npm package `ease-design` (`npx ease-design`, binary `ui`). A skill-only copy no longer depends on repository-root files.
+- **Skill self-check commands are copy-paste safe**: docs tell the agent to run `python3 scripts/self_check.py` from inside the installed `design-os` skill directory, or `python3 <path-to-design-os-skill>/scripts/self_check.py`.
+
 ## 2026-11-17 - ease-design 0.8.0
 
 Dual-dialect Stitch `DESIGN.md` support, multi-framework `--project` token discovery, self-contained & live CDP HTML snapshots, active-DS prompt-plan raw-hex protection, and Codex plugin capabilities. Each item is described in full in its dated entry below.
