@@ -25,7 +25,6 @@ No model calls; the only git-remote touch is ``--pull``, and only when asked.
 
 from __future__ import annotations
 
-import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -33,9 +32,9 @@ from typing import Annotated, Any
 
 import typer
 
-import design_os
 from design_os.envelope import JsonFlag, emit, err_env, ok_env
 from design_os.kernel import KernelNotFound, run_ui
+from design_os.source_repo import discover_repo
 
 _COMMAND = "update"
 
@@ -66,33 +65,6 @@ _NOT_EDITABLE_HINT = (
     "  uv tool install --force -e <repo>/design-os --with-editable <repo>/design-os/plugins/figma\n"
     "or set DESIGN_OS_REPO to the repo root."
 )
-
-
-def _is_repo_root(d: Path) -> bool:
-    """True when ``d`` is the ease-design repo root — carries all three markers together."""
-    return (
-        (d / "design-os" / "pyproject.toml").is_file()
-        and (d / "package.json").is_file()
-        and (d / "knowledge").is_dir()
-    )
-
-
-def _discover_repo() -> Path | None:
-    """Locate the ease-design repo root, or ``None`` on a non-editable snapshot install.
-
-    Order: explicit ``DESIGN_OS_REPO`` override (wins; still marker-validated so a bogus value
-    degrades to NOT_EDITABLE rather than a broken build) → walk UP from the installed
-    ``design_os`` package to the first ancestor carrying all three markers.
-    """
-    override = os.environ.get("DESIGN_OS_REPO")
-    if override:
-        cand = Path(override).expanduser().resolve()
-        return cand if _is_repo_root(cand) else None
-    anchor = Path(design_os.__file__).resolve()
-    for d in anchor.parents:
-        if _is_repo_root(d):
-            return d
-    return None
 
 
 def _tail(text: str, *, lines: int = 20) -> str:
@@ -225,7 +197,7 @@ def update(
     lines CI runs; design-os itself is an editable install and needs no rebuild. figma-agent
     is a separate repo now — rebuild/relink it from its own clone.
     """
-    repo = _discover_repo()
+    repo = discover_repo()
     if repo is None:
         emit(
             err_env(_COMMAND, "NOT_EDITABLE", _NOT_EDITABLE_HINT),

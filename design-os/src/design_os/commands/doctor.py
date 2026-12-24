@@ -15,9 +15,11 @@ from typing import Annotated, Any
 
 import typer
 
+from design_os import __version__
 from design_os.envelope import JsonFlag, emit, ok_env
 from design_os.kernel import MIN_UI_VERSION, meets_min_ui_version, resolve_ui, ui_below_floor, ui_version
 from design_os.report_style import check_item, rule_header
+from design_os.source_repo import checkout_ui_version, running_checkout
 
 _COMMAND = "doctor"
 
@@ -67,6 +69,27 @@ def _check_ui() -> dict[str, Any]:
     }
 
 
+def _check_conductor(installed_ui: str | None) -> dict[str, Any]:
+    """This package itself, and whether its checkout is the same release as the ``ui`` on PATH.
+
+    An editable install runs whatever its checkout holds, while ``ui`` may come from npm. The
+    two then drift apart: commands are missing here and nothing says why. ``matches_ui`` is
+    ``None`` when either side is unknown, so an unknown is never reported as a match.
+    """
+    repo = running_checkout()
+    source_ui = checkout_ui_version(repo) if repo is not None else None
+    known = source_ui is not None and installed_ui is not None
+    return {
+        "name": "design-os",
+        "required": True,
+        "found": True,
+        "version": __version__,
+        "path": str(repo) if repo is not None else None,
+        "checkout_ui_version": source_ui,
+        "matches_ui": source_ui == installed_ui if known else None,
+    }
+
+
 def _check_node() -> dict[str, Any]:
     path = shutil.which("node")
     if path is None:
@@ -110,6 +133,10 @@ def _render_text(checks: list[dict[str, Any]], ok: bool) -> str:
             if c["name"] == "ui" and ui_below_floor(c["version"]):
                 hint = f"below floor {MIN_UI_VERSION}, run `design-os update`"
                 lines.append(check_item("warn", f"{c['name']}{ver}{loc}", hint))
+            elif c.get("matches_ui") is False:
+                ui = next(k["version"] for k in checks if k["name"] == "ui")
+                hint = f"its checkout is ui {c['checkout_ui_version']}, but the ui on PATH is {ui}: update that checkout"
+                lines.append(check_item("warn", f"{c['name']}{ver}{loc}", hint))
             else:
                 lines.append(check_item("done", f"{c['name']}{ver}{loc}"))
         else:
@@ -130,8 +157,10 @@ def doctor(
     json_: JsonFlag = False,
 ) -> None:
     """Verify the design-os runtime: the `ui` kernel, node, and optional hands."""
+    ui_check = _check_ui()
     checks: list[dict[str, Any]] = [
-        _check_ui(),
+        ui_check,
+        _check_conductor(ui_check["version"]),
         _check_node(),
         _check_optional("figma-agent", versions),
         _check_optional("recall", versions),

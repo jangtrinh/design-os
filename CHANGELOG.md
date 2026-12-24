@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-24 - closed pipes, missing paths and conductor drift
+
+### Added
+- **`design-os --version`** prints the conductor's version, as `ui --version` does.
+- **`design-os doctor` reports the conductor itself.** For an editable install it compares the checkout's `ui` version with the `ui` on PATH and warns when they differ (`checkout_ui_version`, `matches_ui` in `--json`). An old checkout next to a newer npm-installed `ui` lacks commands such as `design-os run`, and doctor said READY without mentioning it. The difference is a warning: health and exit code do not change.
+
+### Fixed
+- **A reader that stops early no longer crashes `ui`.** `ui gate page.html | head` and `ui schema --json | head` ended with a Node stack trace (`write EPIPE`), and a passing command exited 1. The rest of the output is now dropped and the command keeps its own exit code.
+- **`ui tell-lint` on a path that does not exist exits 1.** It scanned nothing and exited 0, so a typo in a CI script read as a clean page. When no named path exists it returns `FILE_NOT_FOUND`, which its help already listed; when other targets exist they are still linted, the missing one stays under `skipped`, and the exit code is 1.
+
 ## 2026-11-17 - ease-design 0.8.0
 
 Dual-dialect Stitch `DESIGN.md` support, multi-framework `--project` token discovery, self-contained & live CDP HTML snapshots, active-DS prompt-plan raw-hex protection, and Codex plugin capabilities. Each item is described in full in its dated entry below.

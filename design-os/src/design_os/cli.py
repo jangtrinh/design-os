@@ -12,10 +12,11 @@ from __future__ import annotations
 
 import json
 import sys
+from typing import Annotated
 
 import typer
 
-from design_os import plugins
+from design_os import __version__, plugins
 from design_os.commands.audit_group import audit_app
 from design_os.commands import doctor as doctor_cmd
 from design_os.commands import evolution as evolution_cmd
@@ -59,8 +60,19 @@ app = typer.Typer(
 )
 
 
+def _print_version(value: bool) -> None:
+    if value:
+        typer.echo(__version__)
+        raise typer.Exit()
+
+
 @app.callback()
-def root() -> None:
+def root(
+    version: Annotated[
+        bool,
+        typer.Option("--version", callback=_print_version, is_eager=True, help="Show the version and exit."),
+    ] = False,
+) -> None:
     """design-os — the DESIGN-OS conductor over the deterministic `ui` kernel."""
     # no-op: keeps group semantics so a future 2nd/3rd command can't trigger the
     # single-command collapse footgun (es-typer §2 ⚠).
