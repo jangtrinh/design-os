@@ -5,7 +5,7 @@
  * `taste-lint` asks whether a rubric law was broken. This asks whether a habit
  * was revealed. Most findings are advisory: they print, they never fail a build,
  * and among findings only errors move the exit code, the same policy as every other
- * floor. A named path that does not exist, or a glob that matches nothing, fails too.
+ * floor. A named path that does not exist fails too.
  *
  * Read-only. Accepts a file, a directory or a glob, and reports what it could
  * NOT look at as loudly as what it could: skipped paths, undercount tiers,
@@ -18,6 +18,7 @@ import type { CommandResult } from "../core/output.js";
 import { errJson, errText, okJsonWithExit, forTerminal } from "../core/output.js";
 import { resolveTargets, describeResolution } from "../core/lint-target.js";
 import type { LintTarget } from "../core/lint-target.js";
+import { MAX_DEPTH, MAX_ENTRIES } from "../core/project-scan.js";
 import { lintFileByExtractor } from "../core/lint-file-by-extractor.js";
 import type { FactCensus } from "../core/lint-file-by-extractor.js";
 import { tellCoverage } from "../core/tell-lint.js";
@@ -67,8 +68,8 @@ Waivers travel with the file and require a reason:
 Rendered findings are stated under their engine: a finding is never "the page is
 broken" but "broken under <engine> at <viewport>".
 
-Exit code: 1 iff any error-severity finding, a named path that does not exist, or a glob that matches nothing.
-A glob the walk could not finish looking for is named and does not change the exit code.
+Exit code: 1 iff any error-severity finding or a named path that does not exist.
+A glob that matched no file is named in the output and does not change the exit code.
 
 Error codes:
   BAD_ARG         No <file|dir|glob> given
@@ -339,8 +340,11 @@ export async function runTellLint(args: ParsedArgs, cwd = process.cwd()): Promis
     }
   }
   if (resolution.missing.length > 0) lines.push(`  ✗ not found: ${quoted(resolution.missing)}`);
-  if (resolution.unchecked.length > 0) {
-    lines.push(`  ! could not check: ${quoted(resolution.unchecked)}; start the glob closer to the files`);
+  if (resolution.unmatchedGlobs.length > 0) {
+    lines.push(
+      `  ! matched no file: ${quoted(resolution.unmatchedGlobs)} ` +
+        `(folders such as node_modules and dist are skipped; the walk stops at ${MAX_DEPTH} levels or ${MAX_ENTRIES} entries)`,
+    );
   }
 
   lines.push(

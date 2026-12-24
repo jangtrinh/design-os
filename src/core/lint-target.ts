@@ -37,10 +37,13 @@ export interface SkippedTarget {
 export interface TargetResolution {
   targets: LintTarget[];
   skipped: SkippedTarget[];
-  /** Inputs that name nothing on disk: an absent path, or a glob no file matches. They are in `skipped` too; a caller must not read them as clean. */
+  /** Inputs that name nothing on disk. They are in `skipped` too; a caller must not read them as clean. */
   missing: string[];
-  /** Globs that matched nothing in a walk that did not reach the whole tree: maybe absent, maybe out of reach. Also in `skipped`. */
-  unchecked: string[];
+  /**
+   * Globs that matched no file the walk saw. Not `missing`: the walk skips folders such as `dist`
+   * and stops at a depth and an entry budget, so it cannot say that no such file exists.
+   */
+  unmatchedGlobs: string[];
   /** Set when a walk hit its entry budget; `droppedNote` says what was lost. */
   truncated: boolean;
   droppedNote?: string;
@@ -89,17 +92,12 @@ export interface ResolveOptions {
 
 function walkDir(
   root: string,
-  acc: { visited: number; truncated: boolean; tooDeep: boolean },
+  acc: { visited: number; truncated: boolean },
   readDir: (dir: string) => string[],
-  wantedDepth = Infinity,
 ): string[] {
   const out: string[] = [];
   const descend = (dir: string, depth: number): void => {
-    if (depth > wantedDepth || acc.truncated) return;
-    if (depth > MAX_DEPTH) {
-      acc.tooDeep = true;
-      return;
-    }
+    if (depth > MAX_DEPTH || acc.truncated) return;
     let entries: string[];
     try {
       entries = readDir(dir).slice().sort();
@@ -159,8 +157,8 @@ export function resolveTargets(
   const files = new Set<string>();
   const skipped: SkippedTarget[] = [];
   const missing: string[] = [];
-  const unchecked: string[] = [];
-  const acc = { visited: 0, truncated: false, tooDeep: false };
+  const unmatchedGlobs: string[] = [];
+  const acc = { visited: 0, truncated: false };
 
   for (const input of inputs) {
     if (isGlob(input)) {
@@ -175,23 +173,15 @@ export function resolveTargets(
         continue;
       }
       const re = globToRegExp(resolve(cwd, input).split(sep).join("/"));
-      // Without `**` a pattern names a fixed number of levels; walking further only spends the budget.
-      const levels = input.includes("**") ? Infinity : parts.length - baseParts.length - 1;
       let matched = 0;
-      acc.tooDeep = false;
-      for (const f of walkDir(base, acc, readDir, levels)) {
+      for (const f of walkDir(base, acc, readDir)) {
         if (!re.test(f.split(sep).join("/"))) continue;
         files.add(f);
         matched++;
       }
       if (matched === 0) {
-        // A walk that stopped early did not see every file, so it cannot say nothing matches.
-        const sawAll = !acc.truncated && !acc.tooDeep;
-        const reason = sawAll
-          ? "glob matches no file outside the folders the walk skips"
-          : `glob matched nothing before the walk reached its limit (${MAX_DEPTH} levels, ${MAX_ENTRIES} entries)`;
-        skipped.push({ path: input, reason });
-        (sawAll ? missing : unchecked).push(input);
+        skipped.push({ path: input, reason: "glob matched no file the walk saw" });
+        unmatchedGlobs.push(input);
       }
       continue;
     }
@@ -221,7 +211,7 @@ export function resolveTargets(
     targets,
     skipped,
     missing,
-    unchecked,
+    unmatchedGlobs,
     truncated: acc.truncated,
     droppedNote: acc.truncated
       ? `walk stopped at ${MAX_ENTRIES} entries; files beyond that point were NOT examined`
