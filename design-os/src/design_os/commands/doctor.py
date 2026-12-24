@@ -17,7 +17,14 @@ import typer
 
 from design_os import __version__
 from design_os.envelope import JsonFlag, emit, ok_env
-from design_os.kernel import MIN_UI_VERSION, meets_min_ui_version, resolve_ui, ui_below_floor, ui_version
+from design_os.kernel import (
+    MIN_UI_VERSION,
+    compare_ui_versions,
+    meets_min_ui_version,
+    resolve_ui,
+    ui_below_floor,
+    ui_version,
+)
 from design_os.report_style import check_item, rule_header
 from design_os.source_repo import checkout_ui_version, running_checkout
 
@@ -78,7 +85,7 @@ def _check_conductor(installed_ui: str | None) -> dict[str, Any]:
     """
     repo = running_checkout()
     source_ui = checkout_ui_version(repo) if repo is not None else None
-    known = source_ui is not None and installed_ui is not None
+    order = compare_ui_versions(source_ui, installed_ui)
     return {
         "name": "design-os",
         "required": True,
@@ -86,7 +93,7 @@ def _check_conductor(installed_ui: str | None) -> dict[str, Any]:
         "version": __version__,
         "path": str(repo) if repo is not None else None,
         "checkout_ui_version": source_ui,
-        "matches_ui": source_ui == installed_ui if known else None,
+        "matches_ui": None if order is None else order == 0,
     }
 
 
@@ -135,7 +142,11 @@ def _render_text(checks: list[dict[str, Any]], ok: bool) -> str:
                 lines.append(check_item("warn", f"{c['name']}{ver}{loc}", hint))
             elif c.get("matches_ui") is False:
                 ui = next(k["version"] for k in checks if k["name"] == "ui")
-                hint = f"its checkout is ui {c['checkout_ui_version']}, but the ui on PATH is {ui}: update that checkout"
+                versions = f"its checkout is ui {c['checkout_ui_version']}, the ui on PATH is {ui}"
+                if compare_ui_versions(c["checkout_ui_version"], ui) == -1:
+                    hint = f"{versions}: update that checkout"
+                else:
+                    hint = f"{versions}: run `design-os update`, or `npm install -g ease-design` if ui came from npm"
                 lines.append(check_item("warn", f"{c['name']}{ver}{loc}", hint))
             else:
                 lines.append(check_item("done", f"{c['name']}{ver}{loc}"))

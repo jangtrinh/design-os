@@ -249,6 +249,23 @@ def test_doctor_warns_when_conductor_checkout_is_not_the_installed_ui(
     assert check["matches_ui"] is False
     text = runner.invoke(app, ["doctor"]).stdout
     assert "0.6.0" in text and "0.9.9" in text
+    assert "update that checkout" in text
+
+
+def test_doctor_blames_an_older_ui_not_the_checkout(runner: CliRunner, fake_bin, tmp_path, monkeypatch) -> None:
+    _run_from(monkeypatch, _checkout(tmp_path, "1.0.0"))
+    text = runner.invoke(app, ["doctor"]).stdout
+    assert "design-os update" in text
+    assert "update that checkout" not in text
+
+
+def test_doctor_does_not_call_an_unreadable_version_a_mismatch(
+    runner: CliRunner, fake_bin, tmp_path, monkeypatch
+) -> None:
+    _run_from(monkeypatch, _checkout(tmp_path, "workspace"))
+    check = _conductor(runner.invoke(app, ["doctor", "--json"]))
+    assert check["checkout_ui_version"] == "workspace"
+    assert check["matches_ui"] is None
 
 
 def test_doctor_conductor_matches_installed_ui(runner: CliRunner, fake_bin, tmp_path, monkeypatch) -> None:

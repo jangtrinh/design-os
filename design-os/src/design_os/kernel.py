@@ -129,6 +129,18 @@ def _parse_semver(version: str) -> tuple[int, int, int] | None:
         return None
 
 
+def compare_ui_versions(left: str | None, right: str | None) -> int | None:
+    """-1, 0 or 1 as ``left`` is older than, equal to or newer than ``right``.
+
+    ``None`` when either side is missing or not a plain ``X.Y.Z``: an unknown is not a difference.
+    """
+    a = _parse_semver(left) if left is not None else None
+    b = _parse_semver(right) if right is not None else None
+    if a is None or b is None:
+        return None
+    return (a > b) - (a < b)
+
+
 def meets_min_ui_version(version: str | None) -> bool:
     """True when ``version`` parses as semver and is ``>= MIN_UI_VERSION``.
 

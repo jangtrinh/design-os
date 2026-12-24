@@ -62,6 +62,22 @@ describe("tell-lint: a named path that does not exist", () => {
     expect(env.data.skipped.map((s) => s.path)).toContain("nope.html");
   });
 
+  it("names the missing path in text mode next to the pages it could read", async () => {
+    const r = await run("ok.html", "nope.html");
+    expect(r.exitCode).toBe(1);
+    expect(r.stdout).toContain("not found: 'nope.html'");
+  });
+
+  it("does not read a glob that matches no file as clean", async () => {
+    const alone = await run("*.htlm", "--json");
+    expect(alone.exitCode).toBe(1);
+    expect(alone.stdout).toContain("FILE_NOT_FOUND");
+    const mixed = await run("ok.html", "*.htlm");
+    expect(mixed.exitCode).toBe(1);
+    expect(mixed.stdout).toContain("not found: '*.htlm'");
+    expect((await run("*.html", "--json")).exitCode).toBe(0);
+  });
+
   it("names the missing path when the only other target has nothing to lint", async () => {
     const r = await run("empty", "nope.html", "--json");
     expect(r.exitCode).toBe(1);

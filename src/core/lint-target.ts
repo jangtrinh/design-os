@@ -37,7 +37,7 @@ export interface SkippedTarget {
 export interface TargetResolution {
   targets: LintTarget[];
   skipped: SkippedTarget[];
-  /** Inputs that name nothing on disk. They are in `skipped` too; a caller must not read them as clean. */
+  /** Inputs that name nothing on disk: an absent path, or a glob no file matches. They are in `skipped` too; a caller must not read them as clean. */
   missing: string[];
   /** Set when a walk hit its entry budget; `droppedNote` says what was lost. */
   truncated: boolean;
@@ -167,7 +167,17 @@ export function resolveTargets(
         continue;
       }
       const re = globToRegExp(resolve(cwd, input).split(sep).join("/"));
-      for (const f of walkDir(base, acc, readDir)) if (re.test(f.split(sep).join("/"))) files.add(f);
+      let matched = 0;
+      for (const f of walkDir(base, acc, readDir)) {
+        if (!re.test(f.split(sep).join("/"))) continue;
+        files.add(f);
+        matched++;
+      }
+      // A walk that hit its budget did not see every file, so it cannot say nothing matched.
+      if (matched === 0 && !acc.truncated) {
+        skipped.push({ path: input, reason: "glob matches no file" });
+        missing.push(input);
+      }
       continue;
     }
 

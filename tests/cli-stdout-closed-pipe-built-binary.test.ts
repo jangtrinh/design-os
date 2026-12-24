@@ -4,66 +4,55 @@
  * an unhandled one kills the process with a stack trace and exit 1, so a passing
  * command looked like a failing one.
  *
- * MUST spawn dist/cli.js through a real pipe: the entrypoint owns the handler, and
- * an imported run() never reaches it. The output must exceed the 64KB pipe buffer,
- * or the write completes before the reader goes away and the case proves nothing.
+ * MUST run dist/cli.js in a real shell pipeline. An imported run() never reaches
+ * the entrypoint that owns the handler, and a child spawned by Node writes to a
+ * socket whose buffer can swallow the whole output on Linux. The output must
+ * exceed the 64KB pipe buffer, or the write ends before the reader is gone.
  */
-import { describe, expect, it } from "vitest";
-import { spawn } from "node:child_process";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 
 const CLI = join(fileURLToPath(new URL("..", import.meta.url)), "dist", "cli.js");
+const PIPE_BUFFER = 64 * 1024;
 
-interface Outcome {
-  code: number | null;
-  stderr: string;
-  received: number;
+/** `ui <args> | head -c 1`, reporting the exit code of ui itself. */
+function pipedToHead(args: string[]): { code: number | null; stderr: string } {
+  const r = spawnSync(
+    "bash",
+    ["-c", '"$@" | head -c 1 >/dev/null; exit "${PIPESTATUS[0]}"', "bash", process.execPath, CLI, ...args],
+    { encoding: "utf8" },
+  );
+  return { code: r.status, stderr: r.stderr };
 }
 
-/** Run the built CLI and close its stdout after the first chunk, as `head -1` does. */
-function closeAfterFirstChunk(args: string[]): Promise<Outcome> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [CLI, ...args], { stdio: ["ignore", "pipe", "pipe"] });
-    let stderr = "";
-    let received = 0;
-    child.stdout.once("data", (chunk: Buffer) => {
-      received = chunk.length;
-      child.stdout.destroy();
-    });
-    child.stderr.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString("utf8");
-    });
-    child.on("error", reject);
-    child.on("close", (code) => resolve({ code, stderr, received }));
-  });
+function outputSize(args: string[]): number {
+  return spawnSync(process.execPath, [CLI, ...args], { maxBuffer: 16 * 1024 * 1024 }).stdout.length;
 }
 
 describe("built binary survives a reader that closes the pipe early", () => {
-  it("a passing command still exits 0 and prints no stack trace", async () => {
-    const r = await closeAfterFirstChunk(["schema", "--json"]);
-    expect(r.received).toBeGreaterThan(0);
-    expect(r.stderr).toBe("");
-    expect(r.code).toBe(0);
+  let dir = "";
+  let page = "";
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), "ui-closed-pipe-"));
+    page = join(dir, "page.html");
+    const rows = Array.from({ length: 400 }, (_, i) => `<p style="font-size:${9 + (i % 4)}px">row ${i}</p>`);
+    writeFileSync(page, `<!doctype html><html><body>${rows.join("\n")}</body></html>`);
+  });
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("a passing command still exits 0 and prints no stack trace", () => {
+    const args = ["schema", "--json"];
+    expect(outputSize(args)).toBeGreaterThan(PIPE_BUFFER);
+    expect(pipedToHead(args)).toEqual({ code: 0, stderr: "" });
   });
 
-  it("a failing gate keeps its own exit code", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "ui-closed-pipe-"));
-    try {
-      const page = join(dir, "page.html");
-      const rows = Array.from(
-        { length: 400 },
-        (_, i) => `<p style="font-size:${9 + (i % 4)}px;color:#99${String(i % 10)}">row ${i}</p>`,
-      );
-      writeFileSync(page, `<!doctype html><html><body>${rows.join("\n")}</body></html>`);
-      const r = await closeAfterFirstChunk(["gate", page, "--json"]);
-      expect(r.received).toBeGreaterThan(0);
-      expect(r.stderr).toBe("");
-      expect(r.code).toBe(1);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+  it("a failing gate keeps its own exit code", () => {
+    const args = ["gate", page, "--json"];
+    expect(outputSize(args)).toBeGreaterThan(PIPE_BUFFER);
+    expect(pipedToHead(args)).toEqual({ code: 1, stderr: "" });
   });
 });

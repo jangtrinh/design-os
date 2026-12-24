@@ -27,9 +27,10 @@ rule was violated or a habit was exposed. See `knowledge/design-tells.md`.
 - `error` — unambiguous: `gradient-text`, `justified-text`, `side-tab`, plus the
   rendered `content-hidden-at-rest`, `broken-image`, `script-error`.
 - `advisory` — everything else. **Printed, never counted toward failure.** A tell is
-  evidence of inattention, not a defect, so the exit code keys on errors alone.
+  evidence of inattention, not a defect, so among findings only errors move the exit code.
 
-Exit code is 1 iff an error-severity finding survived.
+Exit code is 1 iff an error-severity finding survived, a named path does not exist, or a glob
+matches no file.
 
 ## What the output tells you it did NOT do
 

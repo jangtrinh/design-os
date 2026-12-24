@@ -8,7 +8,7 @@
 
 ### Fixed
 - **A reader that stops early no longer crashes `ui`.** `ui gate page.html | head` and `ui schema --json | head` ended with a Node stack trace (`write EPIPE`), and a passing command exited 1. The rest of the output is now dropped and the command keeps its own exit code.
-- **`ui tell-lint` on a path that does not exist exits 1.** It scanned nothing and exited 0, so a typo in a CI script read as a clean page. When no named path exists it returns `FILE_NOT_FOUND`, which its help already listed; when other targets exist they are still linted, the missing one stays under `skipped`, and the exit code is 1.
+- **`ui tell-lint` on a path that does not exist, or a glob that matches no file, exits 1.** It scanned nothing and exited 0, so a typo in a CI script read as a clean page. When nothing named exists it returns `FILE_NOT_FOUND`, which its help already listed; when other targets exist they are still linted, the missing one is named in the output and under `skipped`, and the exit code is 1.
 
 ## 2026-11-17 - ease-design 0.8.0
 

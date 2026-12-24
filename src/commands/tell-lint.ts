@@ -4,7 +4,8 @@
  *
  * `taste-lint` asks whether a rubric law was broken. This asks whether a habit
  * was revealed. Most findings are advisory: they print, they never fail a build,
- * and the exit code keys on errors alone — same policy as every other floor.
+ * and among findings only errors move the exit code, the same policy as every other
+ * floor. A named path that does not exist, or a glob that matches nothing, fails too.
  *
  * Read-only. Accepts a file, a directory or a glob, and reports what it could
  * NOT look at as loudly as what it could: skipped paths, undercount tiers,
@@ -66,11 +67,11 @@ Waivers travel with the file and require a reason:
 Rendered findings are stated under their engine: a finding is never "the page is
 broken" but "broken under <engine> at <viewport>".
 
-Exit code: 1 iff any error-severity finding, or a named path does not exist.
+Exit code: 1 iff any error-severity finding, a named path that does not exist, or a glob that matches nothing.
 
 Error codes:
   BAD_ARG         No <file|dir|glob> given
-  FILE_NOT_FOUND  No named path exists. When others do exist they are still linted: the missing
+  FILE_NOT_FOUND  Nothing named exists. When something else does, it is still linted: the missing
                   one is listed under skipped and the exit code is 1
   READ_ERROR      A target could not be read`;
 
@@ -190,6 +191,8 @@ function renderCoverage(json: boolean): CommandResult {
   return { stdout: lines.join("\n"), exitCode: 0 };
 }
 
+const quoted = (paths: string[]): string => paths.map((p) => `'${forTerminal(p)}'`).join(", ");
+
 export async function runTellLint(args: ParsedArgs, cwd = process.cwd()): Promise<CommandResult> {
   const json = args.flags["json"] === true;
   if (args.flags["coverage"] === true) return renderCoverage(json);
@@ -203,7 +206,7 @@ export async function runTellLint(args: ParsedArgs, cwd = process.cwd()): Promis
 
   const resolution = resolveTargets(inputs, cwd);
   if (resolution.missing.length === inputs.length) {
-    const msg = `file not found: ${resolution.missing.map((p) => `'${forTerminal(p)}'`).join(", ")}`;
+    const msg = `file not found: ${quoted(resolution.missing)}`;
     return json ? errJson(CMD, "FILE_NOT_FOUND", msg) : errText(`ui: ${msg}\n`);
   }
   const hideAdvisory = args.flags["no-advisory"] === true;
@@ -334,6 +337,7 @@ export async function runTellLint(args: ParsedArgs, cwd = process.cwd()): Promis
       lines.push(`  skipped ${n} file(s): ${reason}`);
     }
   }
+  if (resolution.missing.length > 0) lines.push(`  ✗ not found: ${quoted(resolution.missing)}`);
 
   lines.push(
     "",
