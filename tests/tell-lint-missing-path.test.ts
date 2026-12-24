@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "../src/core/cli-args.js";
 import { runTellLint } from "../src/commands/tell-lint.js";
+import { resolveTargets } from "../src/core/lint-target.js";
 
 const CLEAN = "<!doctype html><html lang=\"en\"><head><title>t</title></head><body><p>Hello</p></body></html>";
 let dir = "";
@@ -76,6 +77,31 @@ describe("tell-lint: a named path that does not exist", () => {
     expect(mixed.exitCode).toBe(1);
     expect(mixed.stdout).toContain("not found: '*.htlm'");
     expect((await run("*.html", "--json")).exitCode).toBe(0);
+  });
+
+  it("does not call a glob missing when its only match lies deeper than the walk goes", async () => {
+    const form = join(dir, "deep/apps/web/src/features/settings/parts/form");
+    mkdirSync(form, { recursive: true });
+    writeFileSync(join(form, "field.html"), CLEAN);
+    const r = await run("deep/**/*.html");
+    expect(r.exitCode).toBe(0);
+    expect(r.stdout).toContain("could not check: 'deep/**/*.html'");
+    expect((await run("deep/apps/**/*.html", "--json")).stdout).toContain("field.html");
+  });
+
+  it("still catches a mistyped glob at the root of a deep project", async () => {
+    mkdirSync(join(dir, "deep/a/b/c/d/e/f/g"), { recursive: true });
+    const r = await run("*.htlm");
+    expect(r.exitCode).toBe(1);
+    expect(r.stderr).toContain("*.htlm");
+  });
+
+  it("does not call a glob missing after the walk ran out of its entry budget", () => {
+    const crowded = (): string[] => Array.from({ length: 5_000 }, (_, i) => `f${i}`);
+    const r = resolveTargets(["**/*.html"], dir, { readDir: crowded });
+    expect(r.truncated).toBe(true);
+    expect(r.missing).toEqual([]);
+    expect(r.unchecked).toEqual(["**/*.html"]);
   });
 
   it("names the missing path when the only other target has nothing to lint", async () => {

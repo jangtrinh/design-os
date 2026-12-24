@@ -30,7 +30,8 @@ rule was violated or a habit was exposed. See `knowledge/design-tells.md`.
   evidence of inattention, not a defect, so among findings only errors move the exit code.
 
 Exit code is 1 iff an error-severity finding survived, a named path does not exist, or a glob
-matches no file.
+matches no file. The walk stops after 6 levels or 4,000 entries; a glob that matched nothing
+before that limit is named as not checked and does not change the exit code.
 
 ## What the output tells you it did NOT do
 

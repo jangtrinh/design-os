@@ -68,6 +68,7 @@ Rendered findings are stated under their engine: a finding is never "the page is
 broken" but "broken under <engine> at <viewport>".
 
 Exit code: 1 iff any error-severity finding, a named path that does not exist, or a glob that matches nothing.
+A glob the walk could not finish looking for is named and does not change the exit code.
 
 Error codes:
   BAD_ARG         No <file|dir|glob> given
@@ -338,6 +339,9 @@ export async function runTellLint(args: ParsedArgs, cwd = process.cwd()): Promis
     }
   }
   if (resolution.missing.length > 0) lines.push(`  ✗ not found: ${quoted(resolution.missing)}`);
+  if (resolution.unchecked.length > 0) {
+    lines.push(`  ! could not check: ${quoted(resolution.unchecked)}; start the glob closer to the files`);
+  }
 
   lines.push(
     "",
