@@ -333,7 +333,23 @@ function isEntrypoint(): boolean {
   }
 }
 
+/** Error codes a stream reports when whoever was reading it has gone away. */
+const READER_GONE = new Set(["EPIPE", "ENOTCONN", "ECONNRESET"]);
+
+/**
+ * `ui gate page.html | head` closes the pipe mid-write. That is the reader's
+ * choice, not a failure: drop the rest of the output and keep the command's own
+ * exit code. Any other stream error still crashes.
+ */
+function tolerateClosedReader(stream: NodeJS.WriteStream): void {
+  stream.on("error", (error: NodeJS.ErrnoException) => {
+    if (!READER_GONE.has(error.code ?? "")) throw error;
+  });
+}
+
 if (isEntrypoint()) {
+  tolerateClosedReader(stdout);
+  tolerateClosedReader(stderr);
   // Set exitCode and let the process end naturally — process.exit() here
   // truncated any stdout beyond the 64KB pipe buffer at exactly 65536 bytes
   // (issue #209: `ui schema --json | …` silently lost its tail with exit 0;
