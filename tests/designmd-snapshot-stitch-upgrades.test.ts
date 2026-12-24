@@ -221,7 +221,7 @@ describe("live CDP captureDomSnapshot", () => {
     expect(res.stats.cssomRules).toBeGreaterThan(0);
     expect(res.stats.canvasesInlined).toBe(1);
     expect(res.stats.iframesFlattened).toBe(1);
-    expect(res.html).toContain('<img id="c"');
+    expect(res.html).toMatch(/<img [^>]*\bid="c"/);
     expect(res.html).toContain('data-inlined-iframe="true"');
     expect(res.html).toContain("from-iframe");
   }, 60_000);
