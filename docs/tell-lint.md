@@ -31,7 +31,8 @@ rule was violated or a habit was exposed. See `knowledge/design-tells.md`.
 
 Exit code is 1 iff an error-severity finding survived or a named path does not exist. A glob that
 matched no file is named in the output and does not change the exit code: the walk skips folders such
-as `dist` and stops at 6 levels or 4,000 entries, so it cannot say that no such file exists.
+as `dist` and stops at 6 levels, or at 4,000 entries over everything named in one call, so it cannot
+say that no such file exists.
 
 ## What the output tells you it did NOT do
 

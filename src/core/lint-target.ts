@@ -40,8 +40,8 @@ export interface TargetResolution {
   /** Inputs that name nothing on disk. They are in `skipped` too; a caller must not read them as clean. */
   missing: string[];
   /**
-   * Globs that matched no file the walk saw. Not `missing`: the walk skips folders such as `dist`
-   * and stops at a depth and an entry budget, so it cannot say that no such file exists.
+   * Globs that matched no file. Not `missing`: the walk skips folders such as `dist` and stops at a
+   * depth and an entry budget, so it cannot say that no such file exists.
    */
   unmatchedGlobs: string[];
   /** Set when a walk hit its entry budget; `droppedNote` says what was lost. */
@@ -180,7 +180,11 @@ export function resolveTargets(
         matched++;
       }
       if (matched === 0) {
-        skipped.push({ path: input, reason: "glob matched no file the walk saw" });
+        // The entry limit is shared by every input, so an earlier one can spend it before this glob is tried.
+        const reason = acc.truncated
+          ? "the walk reached its entry limit before this glob matched a file"
+          : "glob matched no file the walk saw";
+        skipped.push({ path: input, reason });
         unmatchedGlobs.push(input);
       }
       continue;
