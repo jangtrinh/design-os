@@ -70,21 +70,42 @@ export interface CssRule {
 }
 
 /**
- * Flat rule pairs from CSS text. Because the regex body class is `[^{}]*` (never
- * crosses a brace), nested at-rules (`@media`) yield their INNER rules rather
+ * Flat rule pairs from CSS text. Because a body never crosses a brace, nested
+ * at-rules (`@media`) yield their INNER rules rather
  * than the wrapper; `@keyframes` stops (`0% { … }`) also surface as rules whose
  * "selector" is the stop — the caller filters selectors it does not care about.
  * A heuristic, not a CSS parser. Rules are returned in source order; selector
  * and body are trimmed. Empty bodies are kept (harmless).
+ *
+ * Reads the text once, from brace to brace. The regex `([^{}]+)\{([^{}]*)\}` gives
+ * the same pairs but retries from every character of a stretch without braces, so
+ * the inline styles of a long page cost it quadratic time.
  */
 export function cssRules(css: string): CssRule[] {
   const out: CssRule[] = [];
-  const re = /([^{}]+)\{([^{}]*)\}/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(css)) !== null) {
-    out.push({ selector: (m[1] ?? "").trim(), body: (m[2] ?? "").trim() });
+  let start = 0;
+  let open = nextBrace(css, 0);
+  while (open !== -1) {
+    const close = css[open] === "{" && open > start ? nextBrace(css, open + 1) : -1;
+    if (close !== -1 && css[close] === "}") {
+      out.push({ selector: css.slice(start, open).trim(), body: css.slice(open + 1, close).trim() });
+      start = close + 1;
+      open = nextBrace(css, start);
+    } else {
+      start = open + 1;
+      open = close === -1 ? nextBrace(css, start) : close;
+    }
   }
   return out;
+}
+
+/** Index of the first `{` or `}` at or after `from`, or -1. */
+function nextBrace(css: string, from: number): number {
+  for (let i = from; i < css.length; i++) {
+    const code = css.charCodeAt(i);
+    if (code === 123 || code === 125) return i;
+  }
+  return -1;
 }
 
 /**

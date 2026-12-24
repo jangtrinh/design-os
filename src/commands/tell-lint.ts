@@ -4,7 +4,8 @@
  *
  * `taste-lint` asks whether a rubric law was broken. This asks whether a habit
  * was revealed. Most findings are advisory: they print, they never fail a build,
- * and the exit code keys on errors alone — same policy as every other floor.
+ * and among findings only errors move the exit code, the same policy as every other
+ * floor. A named path that does not exist fails too.
  *
  * Read-only. Accepts a file, a directory or a glob, and reports what it could
  * NOT look at as loudly as what it could: skipped paths, undercount tiers,
@@ -17,6 +18,7 @@ import type { CommandResult } from "../core/output.js";
 import { errJson, errText, okJsonWithExit, forTerminal } from "../core/output.js";
 import { resolveTargets, describeResolution } from "../core/lint-target.js";
 import type { LintTarget } from "../core/lint-target.js";
+import { MAX_DEPTH, MAX_ENTRIES } from "../core/project-scan.js";
 import { lintFileByExtractor } from "../core/lint-file-by-extractor.js";
 import type { FactCensus } from "../core/lint-file-by-extractor.js";
 import { tellCoverage } from "../core/tell-lint.js";
@@ -66,11 +68,13 @@ Waivers travel with the file and require a reason:
 Rendered findings are stated under their engine: a finding is never "the page is
 broken" but "broken under <engine> at <viewport>".
 
-Exit code: 1 iff any error-severity finding.
+Exit code: 1 iff any error-severity finding or a named path that does not exist.
+A glob that matched no file is named in the output and does not change the exit code.
 
 Error codes:
   BAD_ARG         No <file|dir|glob> given
-  FILE_NOT_FOUND  A named path does not exist (also reported per-target as a skip)
+  FILE_NOT_FOUND  Nothing named exists. When something else does, it is still linted: the missing
+                  one is listed under skipped and the exit code is 1
   READ_ERROR      A target could not be read`;
 
 export interface PerFile {
@@ -189,6 +193,8 @@ function renderCoverage(json: boolean): CommandResult {
   return { stdout: lines.join("\n"), exitCode: 0 };
 }
 
+const quoted = (paths: string[]): string => paths.map((p) => `'${forTerminal(p)}'`).join(", ");
+
 export async function runTellLint(args: ParsedArgs, cwd = process.cwd()): Promise<CommandResult> {
   const json = args.flags["json"] === true;
   if (args.flags["coverage"] === true) return renderCoverage(json);
@@ -201,6 +207,10 @@ export async function runTellLint(args: ParsedArgs, cwd = process.cwd()): Promis
   }
 
   const resolution = resolveTargets(inputs, cwd);
+  if (resolution.missing.length === inputs.length) {
+    const msg = `file not found: ${quoted(resolution.missing)}`;
+    return json ? errJson(CMD, "FILE_NOT_FOUND", msg) : errText(`ui: ${msg}\n`);
+  }
   const hideAdvisory = args.flags["no-advisory"] === true;
 
   const perFile: PerFile[] = [];
@@ -240,7 +250,7 @@ export async function runTellLint(args: ParsedArgs, cwd = process.cwd()): Promis
 
   const all = perFile.flatMap((f) => f.findings);
   const counts = countBySeverity(all);
-  const exitCode = counts.errorCount > 0 ? 1 : 0;
+  const exitCode = counts.errorCount > 0 || resolution.missing.length > 0 ? 1 : 0;
 
   if (json) {
     return okJsonWithExit(
@@ -328,6 +338,13 @@ export async function runTellLint(args: ParsedArgs, cwd = process.cwd()): Promis
     for (const [reason, n] of [...byReason.entries()].sort((a, b) => b[1] - a[1])) {
       lines.push(`  skipped ${n} file(s): ${reason}`);
     }
+  }
+  if (resolution.missing.length > 0) lines.push(`  ✗ not found: ${quoted(resolution.missing)}`);
+  if (resolution.unmatchedGlobs.length > 0) {
+    lines.push(
+      `  ! matched no file: ${quoted(resolution.unmatchedGlobs)} ` +
+        `(folders such as node_modules and dist are skipped; the walk stops at ${MAX_DEPTH} levels or ${MAX_ENTRIES} entries)`,
+    );
   }
 
   lines.push(

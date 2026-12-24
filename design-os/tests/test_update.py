@@ -217,7 +217,7 @@ def test_update_not_editable_when_repo_undiscoverable(
     runner: CliRunner, fake_bin, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("DESIGN_OS_REPO", raising=False)
-    monkeypatch.setattr(update_mod, "_discover_repo", lambda: None)
+    monkeypatch.setattr(update_mod, "discover_repo", lambda: None)
 
     res = runner.invoke(app, ["update", "--json"])
     assert res.exit_code == 1

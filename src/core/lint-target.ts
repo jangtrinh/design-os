@@ -37,6 +37,13 @@ export interface SkippedTarget {
 export interface TargetResolution {
   targets: LintTarget[];
   skipped: SkippedTarget[];
+  /** Inputs that name nothing on disk. They are in `skipped` too; a caller must not read them as clean. */
+  missing: string[];
+  /**
+   * Globs that matched no file. Not `missing`: the walk skips folders such as `dist` and stops at a
+   * depth and an entry budget, so it cannot say that no such file exists.
+   */
+  unmatchedGlobs: string[];
   /** Set when a walk hit its entry budget; `droppedNote` says what was lost. */
   truncated: boolean;
   droppedNote?: string;
@@ -149,6 +156,8 @@ export function resolveTargets(
   const readDir = opts.readDir ?? ((d: string) => readdirSync(d));
   const files = new Set<string>();
   const skipped: SkippedTarget[] = [];
+  const missing: string[] = [];
+  const unmatchedGlobs: string[] = [];
   const acc = { visited: 0, truncated: false };
 
   for (const input of inputs) {
@@ -160,16 +169,31 @@ export function resolveTargets(
       const base = resolve(cwd, baseParts.join("/") === "" ? "." : baseParts.join("/"));
       if (!existsSync(base)) {
         skipped.push({ path: input, reason: "glob base does not exist" });
+        missing.push(input);
         continue;
       }
       const re = globToRegExp(resolve(cwd, input).split(sep).join("/"));
-      for (const f of walkDir(base, acc, readDir)) if (re.test(f.split(sep).join("/"))) files.add(f);
+      let matched = 0;
+      for (const f of walkDir(base, acc, readDir)) {
+        if (!re.test(f.split(sep).join("/"))) continue;
+        files.add(f);
+        matched++;
+      }
+      if (matched === 0) {
+        // The entry limit is shared by every input, so an earlier one can spend it before this glob is tried.
+        const reason = acc.truncated
+          ? "the walk reached its entry limit before this glob matched a file"
+          : "glob matched no file the walk saw";
+        skipped.push({ path: input, reason });
+        unmatchedGlobs.push(input);
+      }
       continue;
     }
 
     const abs = resolve(cwd, input);
     if (!existsSync(abs)) {
       skipped.push({ path: input, reason: "path does not exist" });
+      missing.push(input);
       continue;
     }
     if (statSync(abs).isDirectory()) {
@@ -190,6 +214,8 @@ export function resolveTargets(
   return {
     targets,
     skipped,
+    missing,
+    unmatchedGlobs,
     truncated: acc.truncated,
     droppedNote: acc.truncated
       ? `walk stopped at ${MAX_ENTRIES} entries; files beyond that point were NOT examined`

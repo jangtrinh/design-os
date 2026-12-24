@@ -137,6 +137,16 @@ describe("budget cap", () => {
     expect(describeResolution(r)).toContain("TRUNCATED");
   });
 
+  it("does not say a glob matched nothing the walk saw when the entry limit stopped it first", () => {
+    // The first glob visits every page and spends the shared limit; the second is never applied to them.
+    const r = resolveTargets([join(big, "*.css"), join(big, "f00000.*")]);
+    const reasonFor = (glob: string) => r.skipped.find((s) => s.path === join(big, glob))?.reason;
+    expect(r.truncated).toBe(true);
+    expect(r.unmatchedGlobs).toHaveLength(2);
+    expect(reasonFor("f00000.*")).toBe("the walk reached its entry limit before this glob matched a file");
+    expect(reasonFor("*.css")).toBe("the walk reached its entry limit before this glob matched a file");
+  });
+
   it("truncates to the SAME files even when the filesystem hands them back shuffled", () => {
     // APFS returns these names already sorted, so a real readdir cannot prove
     // the walk's own ordering. Hand it a deliberately shuffled reader instead.

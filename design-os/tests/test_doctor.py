@@ -27,7 +27,7 @@ def test_doctor_healthy_json(runner: CliRunner, fake_bin) -> None:
     # scroll-cinema asset toolchain (gflow/ffmpeg/cwebp) are absent but must not fail health.
     assert env["data"]["ok"] is True
     assert {c["name"] for c in checks} == {
-        "ui", "node", "figma-agent", "recall", "pixelshot", "a11y-audit", "page-shot",
+        "ui", "design-os", "node", "figma-agent", "recall", "pixelshot", "a11y-audit", "page-shot",
         "gflow", "ffmpeg", "cwebp",
     }
 
@@ -212,3 +212,80 @@ def test_doctor_ui_unparseable_version_does_not_warn(runner: CliRunner, fake_bin
     assert text_res.exit_code == 0
     assert "[✓] ui unknown" in text_res.stdout
     assert "below floor" not in text_res.stdout
+
+
+def _conductor(res) -> dict:
+    return next(c for c in json.loads(res.stdout)["data"]["checks"] if c["name"] == "design-os")
+
+
+def _checkout(tmp_path, ui_version: str):
+    """A minimal ease-design checkout: the three markers the repo finder requires."""
+    repo = tmp_path / "ease-design"
+    (repo / "design-os").mkdir(parents=True)
+    (repo / "design-os" / "pyproject.toml").write_text("[project]\nname='design-os'\n")
+    (repo / "knowledge").mkdir()
+    (repo / "package.json").write_text(json.dumps({"name": "ease-design", "version": ui_version}))
+    return repo
+
+
+def _run_from(monkeypatch, root) -> None:
+    """Pretend the package is installed under ``root``; the override must not change the answer."""
+    import design_os
+
+    monkeypatch.setattr(design_os, "__file__", str(root / "design-os" / "src" / "design_os" / "__init__.py"))
+    monkeypatch.setenv("DESIGN_OS_REPO", str(root / "somewhere-else"))
+
+
+def test_doctor_warns_when_conductor_checkout_is_not_the_installed_ui(
+    runner: CliRunner, fake_bin, tmp_path, monkeypatch
+) -> None:
+    # An editable install runs whatever the checkout holds. An old checkout next to a newer
+    # npm-installed `ui` misses commands, and doctor used to say READY with no mention of it.
+    _run_from(monkeypatch, _checkout(tmp_path, "0.6.0"))
+    res = runner.invoke(app, ["doctor", "--json"])
+    assert res.exit_code == 0  # a version difference is a warning, never a health failure
+    check = _conductor(res)
+    assert check["checkout_ui_version"] == "0.6.0"
+    assert check["matches_ui"] is False
+    text = runner.invoke(app, ["doctor"]).stdout
+    assert "0.6.0" in text and "0.9.9" in text
+    assert "update that checkout" in text
+
+
+def test_doctor_blames_an_older_ui_not_the_checkout(runner: CliRunner, fake_bin, tmp_path, monkeypatch) -> None:
+    _run_from(monkeypatch, _checkout(tmp_path, "1.0.0"))
+    text = runner.invoke(app, ["doctor"]).stdout
+    assert "design-os update" in text
+    assert "update that checkout" not in text
+
+
+def test_doctor_does_not_call_an_unreadable_version_a_mismatch(
+    runner: CliRunner, fake_bin, tmp_path, monkeypatch
+) -> None:
+    _run_from(monkeypatch, _checkout(tmp_path, "workspace"))
+    check = _conductor(runner.invoke(app, ["doctor", "--json"]))
+    assert check["checkout_ui_version"] == "workspace"
+    assert check["matches_ui"] is None
+
+
+def test_doctor_conductor_matches_installed_ui(runner: CliRunner, fake_bin, tmp_path, monkeypatch) -> None:
+    _run_from(monkeypatch, _checkout(tmp_path, "0.9.9"))
+    check = _conductor(runner.invoke(app, ["doctor", "--json"]))
+    assert check["matches_ui"] is True
+
+
+def test_doctor_conductor_without_checkout_makes_no_claim(
+    runner: CliRunner, fake_bin, tmp_path, monkeypatch
+) -> None:
+    _run_from(monkeypatch, tmp_path / "site-packages")
+    check = _conductor(runner.invoke(app, ["doctor", "--json"]))
+    assert check["checkout_ui_version"] is None
+    assert check["matches_ui"] is None
+
+
+def test_version_flag_prints_the_bare_version(runner: CliRunner) -> None:
+    from design_os import __version__
+
+    res = runner.invoke(app, ["--version"])
+    assert res.exit_code == 0
+    assert res.stdout.strip() == __version__
