@@ -37,6 +37,8 @@ export interface SkippedTarget {
 export interface TargetResolution {
   targets: LintTarget[];
   skipped: SkippedTarget[];
+  /** Inputs that name nothing on disk. They are in `skipped` too; a caller must not read them as clean. */
+  missing: string[];
   /** Set when a walk hit its entry budget; `droppedNote` says what was lost. */
   truncated: boolean;
   droppedNote?: string;
@@ -149,6 +151,7 @@ export function resolveTargets(
   const readDir = opts.readDir ?? ((d: string) => readdirSync(d));
   const files = new Set<string>();
   const skipped: SkippedTarget[] = [];
+  const missing: string[] = [];
   const acc = { visited: 0, truncated: false };
 
   for (const input of inputs) {
@@ -160,6 +163,7 @@ export function resolveTargets(
       const base = resolve(cwd, baseParts.join("/") === "" ? "." : baseParts.join("/"));
       if (!existsSync(base)) {
         skipped.push({ path: input, reason: "glob base does not exist" });
+        missing.push(input);
         continue;
       }
       const re = globToRegExp(resolve(cwd, input).split(sep).join("/"));
@@ -170,6 +174,7 @@ export function resolveTargets(
     const abs = resolve(cwd, input);
     if (!existsSync(abs)) {
       skipped.push({ path: input, reason: "path does not exist" });
+      missing.push(input);
       continue;
     }
     if (statSync(abs).isDirectory()) {
@@ -190,6 +195,7 @@ export function resolveTargets(
   return {
     targets,
     skipped,
+    missing,
     truncated: acc.truncated,
     droppedNote: acc.truncated
       ? `walk stopped at ${MAX_ENTRIES} entries; files beyond that point were NOT examined`

@@ -66,11 +66,12 @@ Waivers travel with the file and require a reason:
 Rendered findings are stated under their engine: a finding is never "the page is
 broken" but "broken under <engine> at <viewport>".
 
-Exit code: 1 iff any error-severity finding.
+Exit code: 1 iff any error-severity finding, or a named path does not exist.
 
 Error codes:
   BAD_ARG         No <file|dir|glob> given
-  FILE_NOT_FOUND  A named path does not exist (also reported per-target as a skip)
+  FILE_NOT_FOUND  No named path exists. When others do exist they are still linted: the missing
+                  one is listed under skipped and the exit code is 1
   READ_ERROR      A target could not be read`;
 
 export interface PerFile {
@@ -201,6 +202,10 @@ export async function runTellLint(args: ParsedArgs, cwd = process.cwd()): Promis
   }
 
   const resolution = resolveTargets(inputs, cwd);
+  if (resolution.missing.length === inputs.length) {
+    const msg = `file not found: ${resolution.missing.map((p) => `'${forTerminal(p)}'`).join(", ")}`;
+    return json ? errJson(CMD, "FILE_NOT_FOUND", msg) : errText(`ui: ${msg}\n`);
+  }
   const hideAdvisory = args.flags["no-advisory"] === true;
 
   const perFile: PerFile[] = [];
@@ -240,7 +245,7 @@ export async function runTellLint(args: ParsedArgs, cwd = process.cwd()): Promis
 
   const all = perFile.flatMap((f) => f.findings);
   const counts = countBySeverity(all);
-  const exitCode = counts.errorCount > 0 ? 1 : 0;
+  const exitCode = counts.errorCount > 0 || resolution.missing.length > 0 ? 1 : 0;
 
   if (json) {
     return okJsonWithExit(

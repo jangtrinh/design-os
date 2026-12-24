@@ -1,0 +1,77 @@
+/**
+ * `ui tell-lint` on a path that does not exist scanned nothing and exited 0, so a
+ * typo in a CI script read as a clean page. The command's own help has always
+ * listed FILE_NOT_FOUND for this case.
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parseArgs } from "../src/core/cli-args.js";
+import { runTellLint } from "../src/commands/tell-lint.js";
+
+const CLEAN = "<!doctype html><html lang=\"en\"><head><title>t</title></head><body><p>Hello</p></body></html>";
+let dir = "";
+
+beforeAll(() => {
+  dir = mkdtempSync(join(tmpdir(), "tell-missing-"));
+  writeFileSync(join(dir, "ok.html"), CLEAN);
+  mkdirSync(join(dir, "empty"));
+});
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+/** The dispatcher moves the first word after a leaf command into positionals; do the same here. */
+const run = (...argv: string[]) => {
+  const parsed = parseArgs(["tell-lint", ...argv]);
+  if (parsed.subcommand !== undefined) parsed.positionals.unshift(parsed.subcommand);
+  return runTellLint(parsed, dir);
+};
+
+describe("tell-lint: a named path that does not exist", () => {
+  it("fails with FILE_NOT_FOUND when nothing else was named", async () => {
+    const r = await run("nope.html", "--json");
+    expect(r.exitCode).toBe(1);
+    const env = JSON.parse(r.stdout ?? "") as { ok: boolean; error: { code: string; message: string } };
+    expect(env.ok).toBe(false);
+    expect(env.error.code).toBe("FILE_NOT_FOUND");
+    expect(env.error.message).toContain("nope.html");
+  });
+
+  it("treats a glob whose folder does not exist the same way", async () => {
+    const r = await run("no-such-dir/*.html", "--json");
+    expect(r.exitCode).toBe(1);
+    expect(r.stdout).toContain("FILE_NOT_FOUND");
+  });
+
+  it("says so in text mode too", async () => {
+    const r = await run("nope.html");
+    expect(r.exitCode).toBe(1);
+    expect(r.stderr).toContain("nope.html");
+  });
+
+  it("still reports the pages it could read, and exits 1", async () => {
+    const r = await run("ok.html", "nope.html", "--json");
+    expect(r.exitCode).toBe(1);
+    const env = JSON.parse(r.stdout ?? "") as {
+      ok: boolean;
+      data: { files: { file: string }[]; skipped: { path: string }[]; errorCount: number };
+    };
+    expect(env.ok).toBe(true);
+    expect(env.data.files).toHaveLength(1);
+    expect(env.data.errorCount).toBe(0);
+    expect(env.data.skipped.map((s) => s.path)).toContain("nope.html");
+  });
+
+  it("names the missing path when the only other target has nothing to lint", async () => {
+    const r = await run("empty", "nope.html", "--json");
+    expect(r.exitCode).toBe(1);
+    const env = JSON.parse(r.stdout ?? "") as { ok: boolean; data: { skipped: { path: string }[] } };
+    expect(env.ok).toBe(true);
+    expect(env.data.skipped.map((s) => s.path)).toContain("nope.html");
+  });
+
+  it("leaves an existing page and an existing empty folder at exit 0", async () => {
+    expect((await run("ok.html", "--json")).exitCode).toBe(0);
+    expect((await run("empty", "--json")).exitCode).toBe(0);
+  });
+});
