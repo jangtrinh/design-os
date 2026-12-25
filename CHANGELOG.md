@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-25 - ease-design 0.8.1
+
+`ui` survives a closed pipe, `ui tell-lint` fails on a path that does not exist, and `ui gate` stays fast on long pages.
+Each item is described in full in its dated entry below. That entry also covers the `design-os` conductor, which runs
+from a checkout of this repository and is not part of the npm package.
+
+### Changed
+- **`ui tell-lint` exits 1 when a named path does not exist.** A CI script that names such a path goes from green to red.
+
+### Fixed
+- **`ui <command> | head` no longer ends with a Node stack trace** or turns a passing command into exit 1.
+
+### Performance
+- **`ui gate` and `ui taste-lint` read a page's CSS in one pass**, with the same findings as before.
+
 ## 2026-12-24 - closed pipes, missing paths, conductor drift and gate speed
 
 ### Added
