@@ -132,6 +132,9 @@
     function frameUrlLQ(i) { return dirLQ + pad4(i + 1) + '.webp'; }
     function bestImg(i) { return frames[i] || framesLQ[i] || null; }
 
+    // A frame that fails to load stays marked as requested: tick() asks on every
+    // animation frame, so clearing the mark would fetch it dozens of times a
+    // second. clearCache() allows one more try each time the section comes back.
     function requestFrameLQ(i) {
       if (!dirLQ || i < 0 || i >= frameCount || requestedLQ[i]) return;
       requestedLQ[i] = true;
@@ -141,7 +144,6 @@
         framesLQ[i] = img;
         if (!firstPainted) paint(bestImg(lastIdx));
       };
-      img.onerror = function () { requestedLQ[i] = false; };
       img.src = frameUrlLQ(i);
     }
     function requestFrame(i) {
@@ -154,7 +156,6 @@
         if (!firstPainted) paint(bestImg(lastIdx));
         else if (i === lastIdx) drawFrame(img); // HQ upgrade for the on-screen frame
       };
-      img.onerror = function () { requested[i] = false; };
       img.src = frameUrl(i);
     }
     function releaseFar(idx) {
@@ -287,6 +288,9 @@
       if (armed) armedCount = Math.max(0, armedCount - 1);
       armed = false;
       clearCache();
+      sectionEl.classList.remove('is-painted'); // it hides the poster
+      sectionEl.removeAttribute('data-armed');
+      sectionEl.style.removeProperty('--scrub-progress');
     };
   }
 
