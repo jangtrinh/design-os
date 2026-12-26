@@ -22,6 +22,7 @@ import type { DsUsageLintOptions } from "./ds-usage-lint.js";
 import { fontTokenModel } from "./ds-usage-font-check.js";
 import { evaluateTokenBansDetailed, loadAdherenceRules } from "./adherence-rules.js";
 import type { TokenBanRule } from "./adherence-rules.js";
+import type { NotEnforced } from "./adherence-rules-validate.js";
 import { tryDiscoverDesignSystem } from "./design-system.js";
 import { resolveProjectTokensPath } from "./token-coverage-io.js";
 import { parseTokenFile } from "./token-model.js";
@@ -33,6 +34,8 @@ export interface DsUsageGateInput {
   lint?: DsUsageLintOptions;
   /** Promoted `token-ban` rules, already validated. */
   rules: readonly TokenBanRule[];
+  /** What the rules file holds and this family does not judge, as one printed sentence. */
+  notEnforced?: string;
 }
 
 /** Fallback reason for a caller that composes the gate without a project (library use). The command states the exact paths. */
@@ -58,10 +61,20 @@ export function resolveDsUsageTokens(o: { tokensFlag?: string; projectStart: str
   return existsSync(plain) ? plain : undefined;
 }
 
+/** One sentence for a rules file that binds less than it holds: no `rules` list, sections of the project's own, or both. */
+function notEnforcedText(n: NotEnforced | undefined): string | undefined {
+  if (n === undefined) return undefined;
+  const sections = n.sections.length > 0 ? `not enforced: ${n.sections.join(", ")}. ` : "";
+  const noList = n.hasRulesList ? "" : `no 'rules' list, so no promoted rule runs${sections === "" ? ". " : "; "}`;
+  return `${n.file}: ${noList}${sections}The gate enforces only the entries of 'rules'`;
+}
+
 /** The exact failed condition when the family has neither tokens nor promoted rules. */
 export function dsUsageSkipReason(projectStart: string): string {
+  const notEnforced = notEnforcedText(loadAdherenceRules(dsUsageDesignDir(projectStart)).notEnforced);
   return `no token file (no --tokens, no design system or brand/design tokens found from '${projectStart}', no '${join(projectStart, "design", "design.tokens.json")}') ` +
-    `and no promoted token-ban rule in '${join(dsUsageDesignDir(projectStart), "rules", "_adherence.rules.json")}' — pass --tokens <file>, or --dir <project> that holds design/`;
+    `and no promoted token-ban rule in '${join(dsUsageDesignDir(projectStart), "rules", "_adherence.rules.json")}' — pass --tokens <file>, or --dir <project> that holds design/` +
+    (notEnforced === undefined ? "" : `. ${notEnforced}`);
 }
 
 export interface DsUsageCoverageContext {
@@ -69,6 +82,8 @@ export interface DsUsageCoverageContext {
   /** Undefined when there are no tokens to ask. */
   fontTokenPresent?: boolean;
   promotedRules: number;
+  /** Set when the rules file holds something the family does not judge. */
+  notEnforced?: string;
   /** Set when the inputs exist but cannot be loaded: coverage then reports the family as not running. */
   error?: string;
 }
@@ -76,12 +91,15 @@ export interface DsUsageCoverageContext {
 /** What the family would have to work with for `projectStart`, read the way `ui gate` reads it. */
 export function dsUsageCoverageContext(projectStart: string): DsUsageCoverageContext {
   const tokensPath = resolveDsUsageTokens({ projectStart });
+  const designDir = dsUsageDesignDir(projectStart);
   try {
-    const input = loadDsUsageGateInput({ tokensPath, designDir: dsUsageDesignDir(projectStart) });
+    const input = loadDsUsageGateInput({ tokensPath, designDir });
+    const notEnforced = notEnforcedText(loadAdherenceRules(designDir).notEnforced);
     return {
       tokensPresent: input?.lint !== undefined,
       ...(input?.lint !== undefined && { fontTokenPresent: input.lint.fonts !== undefined && input.lint.fonts.firstFamilies.size > 0 }),
       promotedRules: input?.rules.length ?? 0,
+      ...(notEnforced !== undefined && { notEnforced }),
     };
   } catch (e) {
     return { tokensPresent: false, promotedRules: 0, error: e instanceof Error ? e.message : String(e) };
@@ -108,14 +126,17 @@ export function loadDsUsageGateInput(o: { tokensPath?: string; designDir?: strin
     const resolved = resolveTokens(parseTokenFile(JSON.parse(readFileSync(o.tokensPath, "utf8"))));
     lint = { declaredVars: declaredCssVarNames(resolved, { sourceNames: true }), fonts: fontTokenModel(resolved) };
   }
-  const rules = o.designDir === undefined ? [] : loadAdherenceRules(o.designDir).binding.map((l) => l.rule);
-  return lint === undefined && rules.length === 0 ? undefined : { lint, rules };
+  const loaded = o.designDir === undefined ? undefined : loadAdherenceRules(o.designDir);
+  const rules = (loaded?.binding ?? []).map((l) => l.rule);
+  if (lint === undefined && rules.length === 0) return undefined;
+  const notEnforced = notEnforcedText(loaded?.notEnforced);
+  return { lint, rules, ...(notEnforced !== undefined && { notEnforced }) };
 }
 
 export function runDsUsageFamily(html: string, input: DsUsageGateInput): DsUsageFamilyOutput {
   const findings: FloorFindingBase[] = [];
   const notes: string[] = [];
-  const skipped: string[] = [];
+  const skipped: string[] = input.notEnforced === undefined ? [] : [`ds-usage/rules-file: ${input.notEnforced}`];
   if (input.lint !== undefined) {
     const linted = lintDsUsageOnMarkup(html, { ...input.lint, file: "page.html" });
     for (const f of linted.findings) findings.push({ checkId: f.checkId, severity: f.severity, message: f.message, line: f.line });

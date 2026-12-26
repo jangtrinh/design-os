@@ -176,6 +176,10 @@ A source that is absent contributes zero nodes and one line of the summary; a so
 refused by name (`ONTOLOGY_BAD_SOURCE`); a store that drifted from its seal is refused (`DS_TAMPERED`). Proposed rules
 (`_adherence.proposed.json`, `## Never (proposed)`) and a draft soul are not nodes: the summary counts them.
 
+`design/rules/_adherence.rules.json` binds through its `rules` list only. A project may keep sections of its own beside
+the list (screen contracts, slot budgets), or have no list yet: that is zero promoted rules, not an error. `ui gate` and
+`ui gate coverage` name the sections they do not enforce, and `ui ds harvest-bans --accept` keeps them when it adds a rule.
+
 A node id is `<kind>:<key>` and the key survives a reordering of its source: a token's path, a registry record's name, a
 Figma frame's node id, a page file's project-relative path, an adherence rule's own id, a gate family's name. A soul rule
 has no id of its own: its key is its section and the first 12 hex characters of the SHA-256 of its text with whitespace

@@ -89,6 +89,32 @@ function parseExcludeElements(v: unknown, c: RuleCtx): string[] | undefined {
   return v as string[];
 }
 
+/** What a binding rules file holds beside its rules: content of the project's own that no check reads. */
+export interface NotEnforced {
+  file: string;
+  /** False when the file has no `rules` key at all. */
+  hasRulesList: boolean;
+  /** Top-level keys other than `rules` that hold an object or a list; plain metadata (`version`) is not a section. */
+  sections: string[];
+}
+
+/**
+ * The raw `rules` list of a parsed file. A binding file without the key has zero promoted rules: a design
+ * system may keep its own contracts there. A `rules` of another type is an error, and so is a proposed
+ * file without the list (only the harvest writes that file, and it rewrites it whole).
+ */
+export function rawRuleList(doc: unknown, file: string, origin: RuleOrigin): { rules: unknown[]; notEnforced?: NotEnforced } {
+  const hasRulesList = isObj(doc) && Object.hasOwn(doc, "rules");
+  if (!isObj(doc) || (hasRulesList ? !Array.isArray(doc["rules"]) : origin === "proposed")) {
+    throw new AdherenceRuleError("ADHERENCE_BAD_FIELD", `${file}: field 'rules' must be an array at the top level ({ "rules": [...] }).`, file, undefined, "rules");
+  }
+  const sections = Object.keys(doc).filter((k) => k !== "rules" && typeof doc[k] === "object" && doc[k] !== null);
+  return {
+    rules: hasRulesList ? (doc["rules"] as unknown[]) : [],
+    ...((!hasRulesList || sections.length > 0) && { notEnforced: { file, hasRulesList, sections } }),
+  };
+}
+
 const COMMON_KEYS = ["id", "kind", "severity", "message", "source"];
 
 interface Validator<R extends AdherenceRule> {

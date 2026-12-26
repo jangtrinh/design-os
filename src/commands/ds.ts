@@ -368,6 +368,7 @@ Subcommands:
                    Without it: a dry run, nothing written.
   --accept <id>    Promote one proposed machine rule (NS-01, NS-10, NS-11 today) into
                    design/rules/_adherence.rules.json and remove it from the proposed file.
+                   Other top-level keys of the binding file are kept.
                    Validates both files first; soul.md is not edited (move the bullet yourself).
                    A second --accept of the same id says it is already promoted. A bullet-only
                    probe is refused with BAD_ARG (its rule kind arrives later).

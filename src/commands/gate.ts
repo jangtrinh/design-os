@@ -46,7 +46,8 @@ Runs, in one call:
                                   token-ban rules of design/rules/_adherence.rules.json). Runs when
                                   the project's token file is known (--tokens, or the --dir /
                                   design-dir contract) or a promoted rules file exists; otherwise it
-                                  is skipped with a printed reason, never passed silently.
+                                  is skipped with a printed reason, never passed silently. Other
+                                  sections of the rules file are listed as not enforced.
   autofix   DRY-RUN cleanliness  (pending repairs = error "autofix-not-clean")
 
 Plus, when a token file is auto-detected for the project (design-dir contract,
@@ -248,12 +249,19 @@ export const gateCommand = {
         promotedRules: dsUsageContext.promotedRules,
       };
       const cov = gateCoverage(project);
-      if (useJson) return okJsonWithExit(CMD, dsUsageContext.error === undefined ? cov : { ...cov, dsUsageError: dsUsageContext.error }, 0);
+      if (useJson) {
+        return okJsonWithExit(CMD, {
+          ...cov,
+          ...(dsUsageContext.error !== undefined && { dsUsageError: dsUsageContext.error }),
+          ...(dsUsageContext.notEnforced !== undefined && { dsUsageNotEnforced: dsUsageContext.notEnforced }),
+        }, 0);
+      }
       const lines = [
         `gate coverage — ${cov.checks.filter((c) => c.active).length}/${cov.checks.length} checks active (tokens: ${project.tokensPresent ? "present" : "absent"}, ds: ${project.dsPresent ? "present" : "absent"})`,
         ...GATE_FAMILIES.map((f) => `  ${f}: ${cov.families[f].active}/${cov.families[f].total} active`),
         ...cov.extra.map((x) => `  also: ${x}`),
         ...(dsUsageContext.error !== undefined ? [`  ds-usage inputs unreadable, so the family does not run: ${dsUsageContext.error}`] : []),
+        ...(dsUsageContext.notEnforced !== undefined ? [`  ds-usage/rules-file: ${dsUsageContext.notEnforced}`] : []),
         ...cov.checks.filter((c) => !c.active).map((c) => `  inactive: ${c.id} (requires ${c.requires})`),
         ...cov.checks.filter((c) => c.inactiveReason !== undefined).map((c) => `  inactive: ${c.id} (${c.inactiveReason})`),
       ];

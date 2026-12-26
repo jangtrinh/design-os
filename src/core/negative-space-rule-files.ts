@@ -30,4 +30,5 @@ export const loadFile = (path: string, origin: "binding" | "proposed"): LoadedRu
   const text = readIfPresent(path);
   return text === undefined ? [] : parseAdherenceRules(text, path, origin);
 };
-export const dumpRules = (rules: readonly unknown[]): string => `${JSON.stringify({ rules }, null, 2)}\n`;
+/** A rules file's text; `doc` is the file it replaces, whose other top-level keys are kept. */
+export const dumpRules = (rules: readonly unknown[], doc: Record<string, unknown> = {}): string => `${JSON.stringify({ ...doc, rules }, null, 2)}\n`;

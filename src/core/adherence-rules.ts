@@ -14,6 +14,10 @@
  *   _adherence.proposed.json  proposed — mined by the harvester; evidence, not law
  * Every loaded rule records its origin and file, so a caller cannot confuse the two.
  *
+ * The binding file may also hold sections of the project's own (screen contracts, slot budgets), with or
+ * without a `rules` list. No list is zero promoted rules, like a missing file. Those sections are not
+ * rules: they come back as `notEnforced`, so a gate can name what it did not check.
+ *
  * File shape: `{ "rules": [ { id, kind, severity, message, source, ...kind fields } ] }`, optionally
  * behind a UTF-8 byte order mark.
  *   - `source` (required) names the evidence/record a rule derives from (spec 025 UC-03).
@@ -34,10 +38,11 @@ import { join } from "node:path";
 import { DSError } from "./design-system.js";
 import {
   AdherenceRuleError,
-  isObj,
   parseRule,
+  rawRuleList,
   type AdherenceRule,
   type AdherenceSeverity,
+  type NotEnforced,
   type TokenBanRule,
   type RuleOrigin,
 } from "./adherence-rules-validate.js";
@@ -57,21 +62,20 @@ export interface AdherenceLoadResult {
   binding: LoadedRule[];
   proposed: LoadedRule[];
   skipped: { file: string; reason: "missing" }[];
+  /** Set when the binding file has no `rules` list, or holds sections beside it. */
+  notEnforced?: NotEnforced;
 }
 
-/** Pure: validate one rules file's text. `file` is only used for provenance and messages. */
-export function parseAdherenceRules(text: string, file: string, origin: RuleOrigin): LoadedRule[] {
+function parseRulesFile(text: string, file: string, origin: RuleOrigin): { rules: LoadedRule[]; notEnforced?: NotEnforced } {
   let doc: unknown;
   // Strip a BOM the way reuse-plan-parse.ts does: an invisible character must not read as "bad JSON".
   try { doc = JSON.parse(text.replace(/^\uFEFF/, "")); }
   catch (e) {
     throw new AdherenceRuleError("ADHERENCE_BAD_JSON", `${file} is not valid JSON (${(e as Error).message}). Fix the syntax and re-run.`, file);
   }
-  if (!isObj(doc) || !Array.isArray(doc["rules"])) {
-    throw new AdherenceRuleError("ADHERENCE_BAD_FIELD", `${file}: field 'rules' must be an array at the top level ({ "rules": [...] }).`, file, undefined, "rules");
-  }
+  const { rules: list, notEnforced } = rawRuleList(doc, file, origin);
   const seen = new Map<string, number>();
-  return doc["rules"].map((raw: unknown, index: number) => {
+  const rules = list.map((raw, index) => {
     const rule = parseRule(raw, { file, index });
     const first = seen.get(rule.id);
     if (first !== undefined) {
@@ -84,6 +88,12 @@ export function parseAdherenceRules(text: string, file: string, origin: RuleOrig
     seen.set(rule.id, index);
     return { rule, origin, file, index };
   });
+  return { rules, notEnforced };
+}
+
+/** Pure: validate one rules file's text. `file` is only used for provenance and messages. */
+export function parseAdherenceRules(text: string, file: string, origin: RuleOrigin): LoadedRule[] {
+  return parseRulesFile(text, file, origin).rules;
 }
 
 const RULE_FILES = [["binding", "_adherence.rules.json"], ["proposed", "_adherence.proposed.json"]] as const;
@@ -99,7 +109,9 @@ export function loadAdherenceRules(designDir: string): AdherenceLoadResult {
       if ((e as NodeJS.ErrnoException).code === "ENOENT") { result.skipped.push({ file, reason: "missing" }); continue; }
       throw new DSError("READ_ERROR", `cannot read ${file}: ${(e as Error).message}`);
     }
-    result[origin].push(...parseAdherenceRules(text, file, origin));
+    const parsed = parseRulesFile(text, file, origin);
+    result[origin].push(...parsed.rules);
+    if (origin === "binding" && parsed.notEnforced !== undefined) result.notEnforced = parsed.notEnforced;
   }
   return result;
 }

@@ -53,6 +53,10 @@ describe("parseAdherenceRules", () => {
     expect(parseAdherenceRules(fileOf(), "f.json", "binding")).toEqual([]);
   });
 
+  it("reads a binding file with no rules key as zero promoted rules", () => {
+    expect(parseAdherenceRules("{}", "f.json", "binding")).toEqual([]);
+  });
+
   it("rejects invalid JSON with ADHERENCE_BAD_JSON naming the file", () => {
     const e = thrown(() => parseAdherenceRules("{ not json", "design/rules/_adherence.rules.json", "binding"));
     expect(e).toBeInstanceOf(DSError);
@@ -63,8 +67,8 @@ describe("parseAdherenceRules", () => {
   it.each([
     ["an array", "[]"],
     ["null", "null"],
-    ["an object without rules", "{}"],
     ["rules that is not an array", JSON.stringify({ rules: {} })],
+    ["rules that is null", JSON.stringify({ rules: null })],
   ])("rejects a file that is %s with ADHERENCE_BAD_FIELD on 'rules'", (_label, text) => {
     const e = thrown(() => parseAdherenceRules(text, "f.json", "binding"));
     expect(e.code).toBe("ADHERENCE_BAD_FIELD");
