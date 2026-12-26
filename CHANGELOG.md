@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-26 - ease-design 0.8.2
+
+`ui gate` works again on projects whose rules file also holds the design system's own contracts, and the scroll-scrub
+template stops flooding the server when a frame is missing. Each item is described in full in the dated entry below.
+
+### Changed
+- **`design/rules/_adherence.rules.json` without a `rules` list is zero promoted rules, not an error.** A page of such a project can go from exit 1 to exit 0.
+- **`ui gate` and `ui gate coverage` name the sections of that file they do not enforce.**
+
+### Fixed
+- **`ui ds harvest-bans --accept` keeps the rest of the rules file.**
+- **The scroll-scrub template asks for a missing frame once per visit**, and unmounting clears its marks on the section.
+
 ## 2026-12-26 - rules files that also hold a project's own contracts
 
 ### Changed
