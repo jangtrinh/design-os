@@ -9,6 +9,7 @@
 
 ### Fixed
 - **`ui ds harvest-bans --accept` keeps the rest of the rules file.** It rewrote the file with the `rules` list alone, so a project's contracts beside the list were deleted.
+- **The scroll-scrub template asks for a missing frame once per visit.** It asked again on every animation frame, about 600 requests a second for a scene whose files were missing. Unmounting also clears `is-painted`, `data-armed` and `--scrub-progress` from the section, so a section that is mounted again shows its poster first. Pages made with `ui tenant-scaffold` keep their own copy of `scrub-section.js`; replace it to get the fix.
 
 ## 2026-12-25 - ease-design 0.8.1
 
