@@ -149,11 +149,14 @@ describe("ui ds soul check and a rules file the loader rejects", () => {
     return capture(["ds", "soul", "check", "--dir", root]).out;
   };
   it("warns once, naming the file, for valid JSON in a shape the loader rejects", () => {
-    for (const bad of [`{"rules":"nope"}`, `{"rules":[{"id":"x","kind":"no-such-kind"}]}`, `{}`]) {
+    for (const bad of [`{"rules":"nope"}`, `{"rules":[{"id":"x","kind":"no-such-kind"}]}`, `{"rules":null}`]) {
       const out = rules(bad);
       expect(count(out, "[soul-rules-unreadable]"), bad).toBe(1);
       expect(out).toContain("_adherence.rules.json");
     }
+  });
+  it("does not warn for a file with no rules key: that is zero promoted rules", () => {
+    expect(rules("{}")).not.toContain("soul-rules-unreadable");
   });
   it("does not warn for a valid file", () => {
     expect(rules(JSON.stringify({ rules: [{ id: "no-purple", kind: "token-ban", severity: "error", message: "m", source: "s", tokens: ["purple"] }] }))).not.toContain("soul-rules-unreadable");

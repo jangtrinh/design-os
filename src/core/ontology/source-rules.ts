@@ -25,8 +25,9 @@ export interface RuleFact { id: string; origin: RuleOrigin; kind: string }
 export interface RuleRead { nodes: OntNode[]; facts: RuleFact[]; report: SourceReport; proposals: { rules: number; soul: number }; conventions: ConventionsDoc | null; pairDrift: PairFinding[] }
 
 export const SOUL_REL = "design/soul.md";
+const ADHERENCE_REL = "design/rules/_adherence.rules.json";
 
-function adherenceNodes(projectDir: string): { nodes: OntNode[]; facts: RuleFact[]; proposed: number } {
+function adherenceNodes(projectDir: string): { nodes: OntNode[]; facts: RuleFact[]; proposed: number; none: string } {
   let loaded;
   try { loaded = loadAdherenceRules(join(projectDir, "design")); }
   catch (e) {
@@ -38,7 +39,9 @@ function adherenceNodes(projectDir: string): { nodes: OntNode[]; facts: RuleFact
     ...(gateFamilyFor("adherence", rule.kind) === undefined ? {} : { gate: gateFamilyFor("adherence", rule.kind) }),
   }));
   const facts = loaded.binding.map(({ rule }): RuleFact => ({ id: nodeId("rule", `adherence:${rule.id}`), origin: "adherence", kind: rule.kind }));
-  return { nodes, facts, proposed: loaded.proposed.length };
+  const absent = loaded.skipped.some((s) => s.file.endsWith("_adherence.rules.json"));
+  const none = absent ? "no promoted rule file" : loaded.notEnforced?.hasRulesList === false ? `no 'rules' list in ${ADHERENCE_REL}` : "0 promoted";
+  return { nodes, facts, proposed: loaded.proposed.length, none };
 }
 
 /** Derived from the document's totals, never from its stored `rules`: an edited or added rule becomes no node (the lint reports it). */
@@ -69,7 +72,7 @@ export function readRuleNodes(projectDir: string): RuleRead {
   const adherence = adherenceNodes(projectDir);
   nodes.push(...adherence.nodes);
   facts.push(...adherence.facts);
-  lines.push(adherence.nodes.length > 0 ? `adherence: ${adherence.nodes.length} promoted` : "adherence: no promoted rule file");
+  lines.push(`adherence: ${adherence.nodes.length > 0 ? `${adherence.nodes.length} promoted` : adherence.none}`);
 
   let conventions: ConventionsDoc | null = null;
   let drift: PairFinding[] = [];

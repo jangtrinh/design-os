@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-26 - rules files that also hold a project's own contracts
+
+### Changed
+- **`design/rules/_adherence.rules.json` without a `rules` list is zero promoted rules, not an error.** Design systems that keep screen contracts, slot budgets and their own `tokenBans` in that file lost every result of `ui gate`, because the gate stopped at `ADHERENCE_BAD_FIELD`. The gate now runs all its families on them. `ui ontology build`, `ui ds harvest-bans` and `ui ds soul check` read the file too. A page of such a project can go from exit 1 to exit 0.
+- **`ui gate` and `ui gate coverage` name what they do not enforce.** When the file has no `rules` list, or holds sections beside it, a `ds-usage/rules-file` line lists those sections; when the project has no token file either, the family's own skip reason does. `gate coverage --json` carries the text as `dsUsageNotEnforced`. A rules list under a misspelled key is listed too. Only the entries of `rules` are enforced, as before.
+- Still an error: invalid JSON, a `rules` that is not an array, an invalid rule, and an `_adherence.proposed.json` without a `rules` list.
+
+### Fixed
+- **`ui ds harvest-bans --accept` keeps the rest of the rules file.** It rewrote the file with the `rules` list alone, so a project's contracts beside the list were deleted.
+
 ## 2026-12-25 - ease-design 0.8.1
 
 `ui` survives a closed pipe, `ui tell-lint` fails on a path that does not exist, and `ui gate` stays fast on long pages.
