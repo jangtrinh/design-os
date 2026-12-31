@@ -10,7 +10,7 @@
 - Deterministic four-level causal proof contract and JSON schema.
 - `design-os evolution --proof <path>` with machine-readable findings.
 - Diagnostics for nested memory stores, inactive heartbeat state, and unresolved corrections.
-- Real forensic fixtures for ease-design, VSF-PCP, and platform-design-system.
+- Real forensic fixtures for ease-design, an enterprise client project, and platform-design-system.
 - Controlled Nutrition Planning benchmark with anonymous desktop and mobile evaluation.
 - README demos, method, evidence links, and the honest proof boundary.
 

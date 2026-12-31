@@ -119,7 +119,7 @@ a slow, taste-sensitive **marketing body** and a fast, mechanical **changelog** 
   `git grep <pat> main -- <path>`, never the working tree — and remember **local `main` itself
   goes stale**: `git fetch` before you branch, or you build on a tip that moved yesterday.
 
-- **A zero is a claim. Prove it with a probe that CAN go red.** `git grep -E "\bvsf\b"` returned
+- **A zero is a claim. Prove it with a probe that CAN go red.** `git grep -E "\bacme\b"` returned
   nothing and "Ring 0 is clean" went into a design doc; POSIX ERE has no `\b`, so the pattern
   matched an empty string. `git grep -P` found 21 hits. Same session, same class, second form:
   zsh does not word-split an unquoted `$FILES`, so a rewrite loop silently received one giant

@@ -35,7 +35,7 @@ def _graduation(n: int, gap_id: str, days_ago: float) -> dict[str, object]:
             "data": {"text": f"graduated {gap_id}"}}
 
 
-def _vsf_shaped() -> list[dict[str, object]]:
+def _client_shaped() -> list[dict[str, object]]:
     """30 open gaps aged 20-80 days (last gap filed 09-26), 4 insights that resolve no gap."""
     events: list[dict[str, object]] = [
         {"v": 1, "id": "h1", "t": _t(70), "type": "harvested", "data": {"source": "figma"}},
@@ -55,8 +55,8 @@ def _young_gaps_with_graduation() -> list[dict[str, object]]:
     return [_gap(1, 9), _gap(2, 4), _gap(3, 2), _graduation(1, "g1", 5)]
 
 
-def test_vsf_shaped_ledger_is_dead_loop_with_the_three_numbers(tmp_path: Path) -> None:
-    _write(tmp_path, _vsf_shaped())
+def test_client_shaped_ledger_is_dead_loop_with_the_three_numbers(tmp_path: Path) -> None:
+    _write(tmp_path, _client_shaped())
 
     signals = evolution_core.gather_signals(tmp_path, NOW)
 
@@ -90,9 +90,9 @@ def test_removing_the_graduation_flips_alive_back_to_dead_loop(tmp_path: Path) -
 
 
 def test_adding_a_fresh_graduation_flips_dead_loop_to_alive(tmp_path: Path) -> None:
-    """The mirror direction, on the VSF-shaped ledger: age-stale gaps also flip once the
+    """The mirror direction, on the client-shaped ledger: age-stale gaps also flip once the
     stale ones are graduated away, not merely because a graduation exists."""
-    events = _vsf_shaped()
+    events = _client_shaped()
     _write(tmp_path, events)
     assert evolution_core.gather_signals(tmp_path, NOW)["verdict"] == "DEAD-LOOP"
 
@@ -175,7 +175,7 @@ def test_undated_open_gap_is_counted_not_silently_dropped(tmp_path: Path) -> Non
 def test_text_output_prints_the_three_numbers(tmp_path: Path) -> None:
     from design_os.commands.evolution import _render_text
 
-    _write(tmp_path, _vsf_shaped())
+    _write(tmp_path, _client_shaped())
 
     text = _render_text(evolution_core.gather_signals(tmp_path, NOW))
 

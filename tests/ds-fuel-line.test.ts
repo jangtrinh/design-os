@@ -27,7 +27,7 @@ describe("wireFuelLine — fresh design/ dir", () => {
     expect(statSync(join(designDir, "harvest-inbox")).isDirectory()).toBe(true);
   });
 
-  it("heartbeat.json matches VSF-PCP's proven shape minus figma-audit", () => {
+  it("heartbeat.json matches the enterprise client's proven shape minus figma-audit", () => {
     const tmp = mkdtempSync(join(tmpdir(), "ease-fuel-line-hb-"));
     const designDir = join(tmp, "design");
 

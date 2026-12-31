@@ -24,7 +24,7 @@
 
 - Create a read-only forensic evidence package for:
   - ease-design: user feedback to orchestration and benchmark changes.
-  - VSF-PCP: ratified identity and project memory, with missing application evidence exposed.
+  - Enterprise client project: ratified identity and project memory, with missing application evidence exposed.
   - platform-design-system: defect-to-gate evolution with negative fixtures and later detections.
 - Do not claim controlled creative improvement until a true memory-on/off run exists.
 

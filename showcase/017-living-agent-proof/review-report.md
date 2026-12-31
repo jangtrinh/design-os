@@ -24,5 +24,5 @@
 - `git diff --check`: passed.
 - Live ease-design loop verdict: ALIVE.
 - ease-design proof: APPLIED.
-- VSF-PCP proof fixture: LEARNING.
+- Enterprise client proof fixture: LEARNING.
 - platform-design-system proof fixture: APPLIED.

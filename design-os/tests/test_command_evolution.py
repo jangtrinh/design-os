@@ -1,13 +1,14 @@
 """`design-os evolution [--dir] [--json]` — CliRunner tests + the LIVE paired assertion
-(Art III): dana-desktop (real, dogfooded all session) must read DEAD-LOOP, VSF-PCP (real,
-spec 006 P5's hand-wired loop) must read ALIVE. The live tests are skipped when this
-machine's `/Users/jang/Products` checkouts aren't present (e.g. CI) — they are read-only,
+(Art III): dana-desktop (real, dogfooded all session) must read DEAD-LOOP, an enterprise client project
+(real, spec 006 P5's hand-wired loop) must read ALIVE. The live tests are skipped when the
+checkouts aren't present (e.g. CI); the client project is read from `DESIGNOS_CLIENT_PROJECT` — they are read-only,
 never write into either project.
 """
 
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -17,7 +18,7 @@ from design_os.cli import app
 from design_os.report_style import rule_header
 
 _DANA = Path("/Users/jang/Products/dana-desktop")
-_VSF = Path("/Users/jang/Products/VSF-PCP")
+_CLIENT = Path(os.environ.get("DESIGNOS_CLIENT_PROJECT") or "/nonexistent/enterprise-client")
 _PLATFORM_DS = Path("/Users/jang/Products/platform-design-system")
 
 
@@ -92,18 +93,18 @@ def test_live_dana_is_dead_loop(runner: CliRunner) -> None:
     assert env["data"]["heartbeat"]["fired"] is False
 
 
-@pytest.mark.skipif(not _VSF.is_dir(), reason="VSF-PCP checkout not present on this machine")
-def test_live_vsf_is_dead_loop_because_nothing_graduates(runner: CliRunner) -> None:
-    """VSF holds an insight, a ratified soul and a wired heartbeat — the old windowless rule
+@pytest.mark.skipif(not _CLIENT.is_dir(), reason="enterprise client checkout not present on this machine")
+def test_live_client_is_dead_loop_because_nothing_graduates(runner: CliRunner) -> None:
+    """The client project holds an insight, a ratified soul and a wired heartbeat — the old windowless rule
     read that as ALIVE. Its open gaps are weeks old and none has ever graduated, so the
     throughput clock reads DEAD-LOOP and prints the three numbers."""
-    res = runner.invoke(app, ["evolution", "--dir", str(_VSF), "--json"])
+    res = runner.invoke(app, ["evolution", "--dir", str(_CLIENT), "--json"])
 
     assert res.exit_code == 0
     env = json.loads(res.stdout)
     assert env["data"]["verdict"] == "DEAD-LOOP"
     assert env["data"]["clock"]["graduated_30d"] == 0
-    text = runner.invoke(app, ["evolution", "--dir", str(_VSF)]).stdout
+    text = runner.invoke(app, ["evolution", "--dir", str(_CLIENT)]).stdout
     assert "graduated in 30d: 0" in text and "median open-gap age:" in text
     assert env["data"]["ledger"]["insight_events"] > 0
     assert env["data"]["soul"]["ratified"] is True

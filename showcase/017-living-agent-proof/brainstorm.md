@@ -46,14 +46,14 @@ diagnostics, and reports. Leave model-run automation for a later layer.
 
 - No score derived from the number of memory events.
 - No claim that a later result improved merely because it occurred later.
-- No mutation of VSF-PCP or platform-design-system.
+- No mutation of the enterprise client project or platform-design-system.
 - No global promotion without repeated evidence or explicit approval.
 
 ## Research protocol
 
 | Step | Finding |
 |---|---|
-| Benchmark | VSF-PCP proves persistent identity; platform-design-system proves escaped defects became gates |
+| Benchmark | The enterprise client project proves persistent identity; platform-design-system proves escaped defects became gates |
 | First principles | Learning is a causal change in later behavior, not stored text |
 | Framework | Counterfactual evaluation plus traceability receipts and executable regression tests |
 | Cross-domain | Safety engineering converts incidents into controls and recurrence monitoring |

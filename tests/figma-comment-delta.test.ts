@@ -1,7 +1,7 @@
 /**
  * Delta mode — what moved since a cutoff.
  *
- * The central case is drawn from a real miss on the VSF-PCP file: the owner replied with
+ * The central case is drawn from a real miss on an enterprise client file: the owner replied with
  * live instructions ("có manual adjust cần scan và document lại") on threads he then
  * resolved himself. Resolution-as-filter destroyed those, so a resolved thread with a fresh
  * reply MUST survive this mode. Every other assertion here is scaffolding around that one.

@@ -187,7 +187,7 @@ describe("ui knowledge promote — gate", () => {
 describe("ui knowledge promote — names", () => {
   const roleDoc = (): string => {
     const doc = { schema: "rulings/1", rulings: [{
-      id: "r-role-words", category: "c", text: "The owner says I am fine; Sam wrote work-discipline-sam.md for pcp.", scope: { apps: ["am", "pcp-web"] },
+      id: "r-role-words", category: "c", text: "The owner says I am fine; Sam wrote work-discipline-sam.md for globex.", scope: { apps: ["am", "globex-web"] },
       source: ["docs/alpha.md", "docs/beta.md"], since: "2026-09-01", verified_by: "owner",
     }] };
     const p = join(tmp(), "roles.json");
@@ -208,9 +208,9 @@ describe("ui knowledge promote — names", () => {
 
   it("--redact and --redact-people scrub exactly what they name, including inside file names", () => {
     const dir = tmp();
-    promote("ledger-quiet.jsonl", dir, ["--redact", "pcp", "--redact-people", "Sam"], roleDoc());
+    promote("ledger-quiet.jsonl", dir, ["--redact", "globex", "--redact-people", "Sam"], roleDoc());
     expect(text(dir)).toBe("The owner says I am fine; <person> wrote work-discipline-<person>.md for <project>.");
-    expect(readJson(dir).scrubbed).toMatchObject({ person: 2, project: 2 }) // project: "pcp" in the text + the derived scope app "pcp-web";
+    expect(readJson(dir).scrubbed).toMatchObject({ person: 2, project: 2 }) // project: "globex" in the text + the derived scope app "globex-web";
   });
 });
 
