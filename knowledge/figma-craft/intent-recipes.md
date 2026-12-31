@@ -500,8 +500,8 @@ glance and **stays true after the designer moves a screen**. Proven live.
   second graph beside it. Screens resolve **by NAME** (ids drift); a name matching twice is refused,
   never guessed. A screen whose frame is missing is reported, never silently skipped.
   - Frames named for humans rather than by screen id declare the mapping in `flow.json`:
-    `{ "id": "checkout", "frame": "LLM Gateway · Consumer",
-       "stateFrames": { "loading": "LLM Gateway · Consumer (Loading)" } }`
+    `{ "id": "checkout", "frame": "Client page A · Consumer",
+       "stateFrames": { "loading": "Client page A · Consumer (Loading)" } }`
   - Return edges bow **below** the row on their own; a straight one would run through every screen
     between its ends. Forward edges stay flat. Labels are the trigger only — a canvas of `!payment.ok`
     stops reading as a flow.

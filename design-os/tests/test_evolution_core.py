@@ -1,5 +1,5 @@
 """`evolution_core` — pure, no model, no subprocess (spec 012 P1). Paired fixture tests:
-the dana shape (dead loop) and the VSF shape (alive), plus the no-ledger shape."""
+the dana shape (dead loop) and the client shape (alive), plus the no-ledger shape."""
 
 from __future__ import annotations
 
@@ -58,11 +58,11 @@ def test_dead_loop_report_names_every_stalled_dimension(tmp_path: Path) -> None:
     assert "heartbeat: not wired" in text
 
 
-# ─── the July VSF shape: an insight, a ratified soul, a wired+fired heartbeat — all of it
+# ─── the July client shape: an insight, a ratified soul, a wired+fired heartbeat — all of it
 # ─── ten weeks old at NOW, with nothing graduated since. It once read ALIVE; the
 # ─── throughput clock (test_evolution_verdict_window.py) reads it as what it is.
 
-def test_stale_vsf_shape_is_dead_loop_not_alive(tmp_path: Path) -> None:
+def test_stale_client_shape_is_dead_loop_not_alive(tmp_path: Path) -> None:
     _write_ledger(tmp_path, [
         {"v": 1, "id": "e1", "t": "2026-07-17T12:00:00Z", "type": "component_registered",
          "data": {"name": "button-primary"}},

@@ -26,7 +26,7 @@ _STATUS_OK_STUB = 'echo \'{"broker": "up", "plugin": "connected"}\'\nexit 0\n'
 
 # figma-agent audit-ds stub: prints one FULL-report JSON object (no --out), exit 0.
 _AUDIT_OK_STUB = (
-    'echo \'{"file": {"fileName": "VSF - PCP", "pages": ["Page 1"]}, '
+    'echo \'{"file": {"fileName": "Enterprise client", "pages": ["Page 1"]}, '
     '"summary": {"total": 3, "unused": 1, "junk": 1, "deprecated": 0, "duplicate": 0, '
     '"emptySets": 0, "misfiled": 1, "redundantFamilies": 0, "tokenViolations": 0}, '
     '"components": [], "families": [], '
@@ -167,7 +167,7 @@ def test_audit_json_reemits_report_verbatim(runner: CliRunner, figma_env) -> Non
     assert env["ok"] is True
     assert env["command"] == "figma audit"
     result = env["data"]["result"]
-    assert result["file"]["fileName"] == "VSF - PCP"
+    assert result["file"]["fileName"] == "Enterprise client"
     assert result["summary"]["total"] == 3
     assert result["summary"]["unused"] == 1
     assert result["counts"]["unresolvedUsage"] == 0
@@ -195,7 +195,7 @@ def test_audit_forwards_out_argv_and_reemits(runner: CliRunner, figma_env, tmp_p
     out_file = tmp_path / "audit.json"
     compact = (
         '{"path": "' + str(out_file) + '", '
-        '"file": {"fileName": "VSF - PCP", "pages": ["Page 1"]}, '
+        '"file": {"fileName": "Enterprise client", "pages": ["Page 1"]}, '
         '"summary": {"total": 2, "unused": 0}}'
     )
     # Stub: record argv → write the full report to the --out path ($3) → print the compact shape.
@@ -224,7 +224,7 @@ def test_audit_text_mode_renders_header_and_summary(runner: CliRunner, figma_env
     figma_env.make_stub("figma-agent", _AUDIT_OK_STUB)
     res = runner.invoke(figma_app, ["audit"])  # no --json → human text
     assert res.exit_code == 0, res.stdout
-    assert "figma audit: VSF - PCP — 3 components, 1 pages" in res.stdout
+    assert "figma audit: Enterprise client — 3 components, 1 pages" in res.stdout
     assert "unused: 1" in res.stdout
     assert "misfiled: 1" in res.stdout
 

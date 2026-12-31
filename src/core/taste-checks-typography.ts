@@ -109,7 +109,7 @@ const NUMERIC_CELL = /^[\s\d.,:%$€£+()\-−–—/]*\d[\s\d.,:%$€£+()\-−
  * a column of dates misaligns under proportional digits exactly like a column
  * of prices, so tabular figures apply to any digit column. Measured 2026-08-19
  * on 1,071 real files across four products: 21 fired — 18 lcov coverage reports
- * (tool output, true by the rule) and 3 designed compliance-centre prototypes
+ * (tool output, true by the rule) and 3 designed prototypes
  * whose version/date columns genuinely lack tabular figures.
  */
 export function checkDataNumbersNotTabular(html: string): TasteFinding[] {

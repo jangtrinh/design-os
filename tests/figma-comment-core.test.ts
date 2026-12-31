@@ -199,7 +199,7 @@ describe("subtree indexing and scoping", () => {
 });
 
 describe("TEXT nodes report what is on screen", () => {
-  // Measured on a real file (VSF-PCP): inside an instance, a TEXT node's `name` keeps the
+  // Measured on a real file (an enterprise client file): inside an instance, a TEXT node's `name` keeps the
   // COMPONENT'S DEFAULT text while `characters` holds the override actually rendered.
   const frame = {
     id: "f:1",

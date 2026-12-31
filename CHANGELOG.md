@@ -1758,7 +1758,7 @@ promoted token-ban rule the family is skipped with a printed reason.
 
 ### Changed
 - **`design-os evolution` no longer reads a loop as ALIVE just because it once learned.** The
-  verdict had no time window: VSF-PCP held four insights, a ratified soul and a wired
+  verdict had no time window: an enterprise client project held four insights, a ratified soul and a wired
   heartbeat, so it read ALIVE while its heartbeat had last fired in July and no gap had ever
   graduated. A project with a learning signal is now ALIVE only while all three hold: at least
   one graduation in the last 30 days, a median open-gap age under 30 days, and at least one
@@ -2489,7 +2489,7 @@ from teaching the floors at generation time (evaluation-260819-2016).
   misaligns under proportional digits exactly like a column of prices, so digit-shaped
   date cells count on purpose. Measured on 1,071 real files across four products:
   21 fired — 18 lcov coverage reports (tool output, true by the rule) and 3 designed
-  compliance-centre prototypes whose version/date columns genuinely lack tabular figures.
+  prototypes whose version/date columns genuinely lack tabular figures.
 - Decision recorded (issue #190): the six frozen `examples/generated/live-2026-05-30/`
   artifacts that fire `sticky-hover-unguarded` stay untouched — they are captured
   evidence of a past live run, and editing evidence to quiet a warning would falsify it.
@@ -3080,7 +3080,7 @@ All notable changes to ease-design are documented here. Format follows
   0 findings forever. Precedence: brief > project > studio > factory > memory > floors.
 - **`ui agents` — soul-bound, task-scoped project agents.** `agents init` writes Claude Code
   subagents into `.claude/agents/` — role-first names with a genealogy suffix
-  (`designer-jang-vsf-pcp`), identity read at runtime via `ui ds context` (souls are never
+  (`designer-jang-enterprise-client`), identity read at runtime via `ui ds context` (souls are never
   baked into the file), hard role boundaries (designer never self-scores · curator never
   edits · figma-hand never simulates), opt-in roster, and a template-hash drift check
   (`agents check` → `agent-stale`).

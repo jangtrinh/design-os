@@ -73,7 +73,7 @@ describe("ui knowledge lint — every schema knob goes red", () => {
     ...REQUIRED_FIELDS.map((f): [string, (d: { rulings: Record<string, unknown>[] }) => void, string] => [
       `missing required '${f}'`, (d) => { delete d.rulings[0]![f]; }, "schema-field"]),
     ["bad since date", (d) => { d.rulings[0]!["since"] = "yesterday"; }, "schema-field"],
-    ["null since (real VSF shape)", (d) => { d.rulings[0]!["since"] = null; }, "schema-field"],
+    ["null since (real client shape)", (d) => { d.rulings[0]!["since"] = null; }, "schema-field"],
     ["bad status", (d) => { d.rulings[0]!["status"] = "zombie"; }, "schema-field"],
     ["bad scope string", (d) => { d.rulings[0]!["scope"] = "local"; }, "schema-field"],
     ["bad scope.screens", (d) => { d.rulings[0]!["scope"] = { screens: "x" }; }, "schema-field"],
@@ -90,7 +90,7 @@ describe("ui knowledge lint — every schema knob goes red", () => {
     expect(r.findings.some((f) => f.checkId === checkId && f.severity === "error")).toBe(true);
   });
 
-  it("accepts the VSF scope shape and the string 'global'", () => {
+  it("accepts the client scope shape and the string 'global'", () => {
     expect(lint(join(FIX, "clean.json")).code).toBe(0);
     const path = mutated((d) => { d.rulings[0]!["scope"] = { apps: ["a"], features: ["a/f"] }; });
     expect(lint(path).code).toBe(0);

@@ -1,4 +1,4 @@
-# Phase 07 — VSF-PCP specimen rebuild — report
+# Phase 07 — Enterprise client specimen rebuild — report
 
 ## Summary
 

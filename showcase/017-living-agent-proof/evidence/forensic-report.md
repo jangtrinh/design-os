@@ -10,7 +10,7 @@ improvement.
 | Project | Supported level | Evidence | Blocker to next level |
 |---|---|---|---|
 | ease-design | APPLIED | User feedback changed later orchestration, and a memory-on treatment beat its memory-off control 94 to 89 | Comparison delta stayed below +10; contradiction and isolation runs are missing |
-| VSF-PCP | LEARNING | Ratified soul, 168 events, four harvested insights | No applied-memory receipt; all insights seen once |
+| Enterprise client project | LEARNING | Ratified soul, 168 events, four harvested insights | No applied-memory receipt; all insights seen once |
 | platform-design-system | APPLIED | Escaped defects became G6/G8/G9, negative fixtures, and later detections | No controlled creative comparison or safeguards |
 
 ## Platform prevention result
@@ -24,7 +24,7 @@ improvement.
 
 ## Infrastructure findings
 
-- VSF-PCP contains unresolved designer-correction records.
+- The enterprise client project contains unresolved designer-correction records.
 - platform-design-system contains competing root and nested memory stores.
 - platform-design-system has heartbeat configuration without heartbeat state.
 - Neither external project has recurrent insights (`seen > 1`).
